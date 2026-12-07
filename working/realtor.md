@@ -162,4 +162,4 @@ Each line is a thing this app needs that the platform, as ADR 0012, `premises.md
 17. Who reviews and approves a tool an agent found or built, before it runs: the owner, the helper, or a check. (app, people)
 18. How a found or built tool is versioned, packaged and updated, and how it is removed. (packaging)
 19. What permission rules a new tool starts with: none until approved, then the narrowest that fits what the owner approved. (app)
-20. How a non-technical owner understands what the owner is approving: what the tool will read and do, in plain words. (reach)
+20. How a non-technical owner can tell what a tool will do before approving it: what the tool will read and do, in plain words. (reach)
