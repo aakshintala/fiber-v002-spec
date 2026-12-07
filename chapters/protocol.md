@@ -1,6 +1,6 @@
 # What the protocol promises, and from when
 
-Fiber ticket: #5745. Written by surveyor.
+Fiber ticket: aakshintala/fiber#5745. Written by surveyor.
 
 ## Question
 
