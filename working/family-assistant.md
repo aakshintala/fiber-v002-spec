@@ -33,6 +33,16 @@ Two things here are new beyond ADR 0012's three audiences for two people. Audien
 - The babysitter gets a link on Friday at 17:00 that opens the guest page: the house notes, C's bedtime, the adults' phone numbers. It stops working on Saturday at 02:00. The babysitter has no account.
 - The boiler warranty is kept as a record. When the boiler fails in March, the keeper finds it and posts it in the repair thread.
 
+Much of what comes in is not typed text:
+
+- C photographs a crumpled school letter and sends it. The concierge reads the photo, finds a trip on the 14th with a 12 payment and a form to sign, and files it as a Bill and a Reminder for Adults. C sees "sent to your parents".
+- A photographs a receipt at the hardware shop. A small fast model decides first whether it is worth keeping: a 3 coffee receipt is dropped, a 400 drill receipt is filed as a Record with its warranty date. The large model never sees the coffee receipt.
+- B sends a screenshot of a group chat: "Swim gala moved to Saturday 9:00". The scheduler reads it, moves the event on the shared calendar under its standing may, and tells B.
+- A sends a voice note while walking: "remind me to call the dentist, and add oat milk to the list." It is transcribed and split into a Reminder for A alone and a line on the Household list.
+- A is driving. A asks aloud, "what's on tonight?" The answer is spoken: "C has swimming at 18:00, B is picking up." No card is shown while the car is moving. A card that needs a yes is held until A stops, unless A answers by voice and the rule allows a spoken answer.
+- Every message that arrives passes a small fast model first: is it urgent (the school nurse), routine (a newsletter) or noise (a sale). Urgent wakes a role at once and notifies a person. Routine waits for the next batch. Noise is filed with no model call beyond the first.
+- For C's birthday, the planner makes three invitation designs with an image model. A picks one. C's photo is not sent to the image model unless an adult says yes.
+
 ## 3. The app in four parts
 
 ### 3.1 Kinds of work
@@ -60,6 +70,8 @@ A Record has no states and no check. The Work OS had no such kind. It is data th
 | School portal | Adults | Newsletters, dates, reports | Read only |
 | Messages to tradespeople | The adult acting | A reply from a plumber | Send (behind approval) |
 | Home (lights, heating) | Household | Device state | Set heating (standing may within a range) |
+| Phone (each person's) | Each person | Voice notes, photos, screenshots, spoken questions | Speak an answer; notify |
+| Car (through the phone) | The driver | Spoken questions; whether the car is moving | Speak an answer, never show a card while moving |
 
 Each connector knows whose account it reads and acts with. A payment is signed outside the run: the run proposes, the person approves, the platform or the bank's own flow signs (fiber #5748).
 
@@ -75,6 +87,19 @@ Each connector knows whose account it reads and acts with. A payment is signed o
 | Helper | C | Homework help, C's reminders, C's asks | Help and explanations | Anything that spends or sends: it becomes an adult's card |
 
 A role runs once per audience it works in. The bookkeeper that read Adults' bank statement cannot post in Household.
+
+### 3.3a Models it uses
+
+| Model kind | Used for | Who calls it |
+|---|---|---|
+| Small fast decision model | Is this urgent, routine or noise; is this receipt worth keeping; which audience is this for, when it is plain | The concierge, on every arrival, before any large model |
+| Vision model | Reading a school letter, a receipt, a screenshot | The concierge |
+| Speech to text | Voice notes and spoken questions | The concierge |
+| Text to speech | Spoken answers in the car | Whichever role answers |
+| Chat model | Everything else: summaries, drafts, plans | Every role |
+| Image model | Invitations, a picture for C's homework | The planner, the helper |
+
+The decision model is a gate in front of the roles, not a role. It decides where a thing goes and whether a large model sees it at all. It is wrong sometimes, so each of its decisions is kept and a person can move a thing it filed.
 
 ### 3.4 Permission rules
 
@@ -103,6 +128,21 @@ A rule names an action, a value the action carries (amount, recipient, range), a
 | Guest page | One guest | House notes and the guest's own items, behind a link that expires |
 | Settings | Adults | Thresholds, standing mays, who is in the household, guests |
 | Phone notifications | Each person | Only cards that wait on them, and reminders; quiet hours per person |
+| Voice | Each person, driving or busy | Spoken questions and answers, no screen. Cards are read aloud only if the rule allows a spoken yes |
+
+## 4a. A day
+
+07:10. The decision model has sorted 23 overnight messages: one urgent (the school nurse: C has a rash, please call), four routine, eighteen noise. A's phone shows one notification, the nurse.
+
+07:40. C photographs the trip letter at breakfast. A Bill and a Reminder appear for Adults.
+
+08:30. B, driving, asks aloud what is left to pay this week. The answer is spoken: the trip, 12, and the insurance renewal, waiting on B's yes. B says "yes to the trip". The trip is below the amount where a spoken yes is allowed, so it is paid. The insurance card stays on the screen until B stops: it is above that amount.
+
+12:15. A photographs a drill receipt. It is filed as a Record with a two-year warranty.
+
+17:30. A sends a voice note: "babysitter Friday, the usual one, 18:00 to midnight." The scheduler proposes the booking. A taps yes. The babysitter's link is made for Friday.
+
+20:00. A asks the planner for invitation designs for C's party. Three images arrive. A picks one.
 
 ## 5. What it uses from the platform unchanged
 
@@ -128,3 +168,9 @@ Each line is a thing the family assistant needs that the platform primitives, as
 14. Reaching someone with no app: the babysitter, a plumber. (#5741)
 15. Removing a person: a guest's stay ends, or an adult leaves the household. What happens to their audience's threads, memory and standing grants. (#5739)
 16. One person in two apps: A also runs the Work OS for their job. A's inbox, and whether the two apps share a deployment, people and audiences. (#5738, #5750)
+17. A small fast decision model as a gate before any role wakes: it sorts arrivals by urgency and audience, and decides whether a large model sees a thing at all. Its decisions are kept and a person can overturn them. (#5749, #5740)
+18. Photos and screenshots as input: a school letter or a receipt read by a vision model, with the image kept beside the work it became. (#5749)
+19. Voice in and out: voice notes and spoken questions transcribed, answers spoken in the car. (#5749, #5741)
+20. Answers whose rule depends on the channel: a spoken yes allowed below an amount, no card shown while the car moves. A permission rule that reads how the person answered, not only who. (#5738, #5741)
+21. Generated images out, and a rule on what may be sent to an image model (C's photo needs an adult's yes). (#5749, #5738)
+22. Cost by model kind: most arrivals should cost one small-model call. The household sees what the large models cost against what the gate saved. (#5749, #5746)
