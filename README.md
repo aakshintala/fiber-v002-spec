@@ -1,0 +1,31 @@
+# Fiber v0.0.2 working spec
+
+This repository holds the spec for Fiber v0.0.2, the general agent runtime, while it is designed. It is private and temporary. When the team and the owner are satisfied, the chapters merge into Fiber's `docs/design/` in one pull request, and the map tickets on the Fiber repo are pointed at the merged docs at that point. This repository is then archived.
+
+## How this repository works
+
+- `premises.md` holds the map's premises and the decisions taken so far.
+- `chapters/` holds one chapter per design question. A chapter states each decision and the option it rejected. It never says who approved it.
+- `working/` holds drafts and pre-work. Nothing in it merges into Fiber.
+- Issues here coordinate the work: one map issue and one issue per chapter. The matching Fiber issues (#5736 to #5750) stay as they are until the final merge.
+- Changes go through pull requests. A chapter that touches the runtime's internals is reviewed by surveyor before it merges here.
+- Terms come from Fiber's `GLOSSARY.md`. A new term is defined in the chapter that introduces it and added to the glossary at the final merge.
+
+## Before the final merge into Fiber
+
+The Fiber repository is public. Before the merge, remove household detail, people's names, host names, home paths and anything else that may not be published. Drop `working/`.
+
+## Chapters, in the order they are designed
+
+| Chapter | Question | Writes it | Fiber ticket |
+|---|---|---|---|
+| `app.md` | What an app is | design | #5738 |
+| `run.md` | What a run is: what an app hands a run at start (design), and what the runtime owes its caller (surveyor) | design and surveyor | #5737 |
+| `people.md` | How people are modelled, and a person's inbox | design | #5739, #5750 |
+| `coordination.md` | Coordination's primitives | design | #5740 |
+| `reach.md` | How an app reaches people | design, with surveyor for the TUI | #5741 |
+| `packaging.md` | How an app is packaged, installed and upgraded | design | #5742 |
+| `machines.md` | Where the runtime runs, and the machines it starts | surveyor | #5744 |
+| `protocol.md` | What the protocol promises, and from when | surveyor | #5745 |
+| `scale.md` | What running many agents at once takes | surveyor | #5746 |
+| `model-kinds.md` | Models that aren't chat | surveyor | #5749 |
