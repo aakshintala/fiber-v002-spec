@@ -1,6 +1,6 @@
 # How people are modelled: identity, teams, audiences, who answers
 
-Fiber ticket: #5739. Written by design.
+Fiber ticket: aakshintala/fiber#5739. Written by design.
 
 ## Question
 

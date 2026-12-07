@@ -1,6 +1,6 @@
 # How an app is packaged, installed and upgraded
 
-Fiber ticket: #5742. Written by design.
+Fiber ticket: aakshintala/fiber#5742. Written by design.
 
 ## Question
 

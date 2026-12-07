@@ -1,6 +1,6 @@
 # Models that aren't chat: image, video, audio, embedding, decision
 
-Fiber ticket: #5749. Written by surveyor.
+Fiber ticket: aakshintala/fiber#5749. Written by surveyor.
 
 ## Question
 
