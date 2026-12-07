@@ -116,7 +116,28 @@ R will not run a server. The candidates, all within premise 6:
 - A hosted service. It is always on and someone else operates it. Premise 6 allows it and does not require it. No such service exists yet.
 - A small cloud machine R pays for, set up by H. It is always on and R's own, but someone must keep it patched.
 
-Who pays for the models: R pays for Claude and ChatGPT desktop subscriptions. Whether a runtime may use those subscriptions for an always-on business app, or whether it needs API keys billed per use, is not known here and is a fact to check, not a design choice. If it needs API keys, R needs a spend cap R understands ("at most 50 a month, then ask me").
+Who pays for the models. R pays for a ChatGPT subscription and a Claude subscription. They work differently:
+
+- The ChatGPT subscription works through Fiber. Fiber signs in with R's ChatGPT/Codex credential, and the roles' runs are paid by it.
+- The Claude subscription does not work through Fiber. Claude is reached as a harness that coordination starts: Claude Code, or Claude in the cloud (premise 4). A role that should run on Claude is started that way, not called from inside a Fiber run.
+
+Where a role needs more than the subscriptions give, R needs a spend cap R understands ("at most 50 a month, then ask me").
+
+## 7. The desktop app as a way in
+
+R already knows the Claude desktop app. The realtor app can serve its tools over MCP, so R's desktop app can call them: "what's on today?", "draft a reply to the Smiths", "show me the leads from this week". The desktop app becomes one more way into the same work, beside the phone and the screens above. It sees only what R may see, and every act it takes passes the same permission rules.
+
+The protocol decision in `premises.md` goes only as far as "later serve MCP for coordination only". Serving an app's own tools over MCP is not decided. It is gap 16.
+
+## 8. The app grows its own connectors
+
+R's business uses tools no one has planned for: a local listing site, a showing service, a particular e-signature product. The app does not wait for someone to write a connector. Its agents find and install one, or build one when none exists, through an interview with R:
+
+- The front desk notices R keeps forwarding showing confirmations from a service the app cannot read. It asks R: "You use a showing service. Shall I connect to it so I can book showings there?"
+- R says yes. The agent finds an existing connector, or builds one against the service's interface.
+- R is shown what the new tool will read and do, in plain words, and approves it. Until then it does nothing.
+
+This is a capability of the app: it grows its own connectors. It raises gaps 17 to 20.
 
 ## Gaps
 
@@ -129,7 +150,7 @@ Each line is a thing this app needs that the platform, as ADR 0012, `premises.md
 5. An administrator who is not in the data's audiences: H changes settings and fixes connectors but cannot read client content without a grant that names what, why and until when, which R can see. (people)
 6. A non-technical owner: install, sign-in to connectors, renewal of expired sign-ins and every error has to be reachable by a person who will not read a log. Repairs happen through a remote helper. (packaging, reach)
 7. An always-on home for a small business that does not run a server, with the client data kept where R, not H, controls it. (machines)
-8. Paying for it: whether consumer subscriptions can pay for an always-on app, or it needs API keys, and a spend cap a non-technical owner can set and read. (run, machines)
+8. Paying for it across two subscriptions that reach the platform differently: the ChatGPT subscription signs in to Fiber, the Claude subscription only through a harness coordination starts. Which roles run on which, and a spend cap a non-technical owner can set and read for anything beyond them. (run, coordination)
 9. Voice and photos in, images out: voice notes from R, voicemail transcription, 40 photos sorted and touched up, virtually staged images marked as staged, and later a voice model answering calls. (model-kinds)
 10. Answering a phone call live with a voice model: a run that is a real-time audio conversation, not a turn-taking text exchange. (model-kinds, run)
 11. A client's page reached by a link with no account, showing only that client's matters, that lasts the length of a transaction. (people, reach)
@@ -137,3 +158,8 @@ Each line is a thing this app needs that the platform, as ADR 0012, `premises.md
 13. R's answer turned into a reply in R's voice: who is the sender of record when a role sends words R dictated. (people, run)
 14. Records kept for years for legal reasons (contracts, disclosures), with a retention rule, and deleted on a client's request where the law allows. (coordination, people)
 15. Publishing to a public place (the listing service, R's website) behind one approval, and keeping it in step when the listing changes. (app)
+16. Serving an app's tools over MCP, so a desktop chat app the owner already uses becomes a way in, under the same permission rules. The protocol decision covers serving MCP for coordination only. (protocol)
+17. Who reviews and approves a tool an agent found or built, before it runs: the owner, the helper, or a check. (app, people)
+18. How a found or built tool is versioned, packaged and updated, and how it is removed. (packaging)
+19. What permission rules a new tool starts with: none until approved, then the narrowest that fits what the owner approved. (app)
+20. How a non-technical owner understands what the owner is approving: what the tool will read and do, in plain words. (reach)
