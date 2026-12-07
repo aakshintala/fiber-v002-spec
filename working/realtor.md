@@ -123,11 +123,13 @@ Who pays for the models. R pays for a ChatGPT subscription and a Claude subscrip
 
 Where a role needs more than the subscriptions give, R needs a spend cap R understands ("at most 50 a month, then ask me").
 
-## 7. The desktop app as a way in
+## 7. It replaces the chat apps
 
-R already knows the Claude desktop app. The realtor app can serve its tools over MCP, so R's desktop app can call them: "what's on today?", "draft a reply to the Smiths", "show me the leads from this week". The desktop app becomes one more way into the same work, beside the phone and the screens above. It sees only what R may see, and every act it takes passes the same permission rules.
+The realtor app replaces R's Claude and ChatGPT desktop apps; it does not sit behind them. Those apps give R a blank box and no memory of his business. The realtor app knows his leads, listings, calendar and documents, and brings him what needs him instead of waiting to be asked.
 
-The protocol decision in `premises.md` goes only as far as "later serve MCP for coordination only". Serving an app's own tools over MCP is not decided. It is gap 16.
+So everything R does in a chat app today must work in the app's own screens: drafting an email, rewriting listing text, asking a one-off question with no lead or listing attached. A plain conversation with a role, about nothing in particular, is a first-class screen, not a fallback.
+
+MCP is how the app gains abilities, not how R reaches it. Most connectors the agents find (section 8) are existing MCP servers: for a listing site, an e-signature service, a calendar. The app installs one as a connector, under its permission rules. Fiber's MCP client already exists (`premises.md`); serving MCP outward is not needed here.
 
 ## 8. The app grows its own connectors
 
@@ -158,7 +160,7 @@ Each line is a thing this app needs that the platform, as ADR 0012, `premises.md
 13. R's answer turned into a reply in R's voice: who is the sender of record when a role sends words R dictated. (people, run)
 14. Records kept for years for legal reasons (contracts, disclosures), with a retention rule, and deleted on a client's request where the law allows. (coordination, people)
 15. Publishing to a public place (the listing service, R's website) behind one approval, and keeping it in step when the listing changes. (app)
-16. Serving an app's tools over MCP, so a desktop chat app the owner already uses becomes a way in, under the same permission rules. The protocol decision covers serving MCP for coordination only. (protocol)
+16. The app is R's only AI front end, replacing his chat apps: a plain conversation with a role, attached to no lead or listing, is a first-class screen, and connectors found by agents are mostly existing MCP servers installed under the app's rules. (reach, app)
 17. Who reviews and approves a tool an agent found or built, before it runs: the owner, the helper, or a check. (app, people)
 18. How a found or built tool is versioned, packaged and updated, and how it is removed. (packaging)
 19. What permission rules a new tool starts with: none until approved, then the narrowest that fits what the owner approved. (app)
