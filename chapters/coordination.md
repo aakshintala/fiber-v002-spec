@@ -54,3 +54,15 @@ An agent that is stuck stays the owner of its work. Its ask goes to the person o
 Rejected:
 - Strictly one member at a time, with helpers only as thread members. A step staffed by several builders or reviewers is a team, and forcing one lead on it adds a role nobody needs.
 - No ownership, where responsibility follows thread membership as in Slack. Then "who has this?" has no answer.
+
+### 3. Roles change their pipelines while the deployment runs
+
+An app ships its starting pipelines. A pipeline is then deployment data. A role whose mandate covers a pipeline changes it while the deployment runs: it adds or removes steps, changes who staffs a step, and changes a step's settings. Each change is recorded.
+
+A change that adds a step or staff, or tightens a check, goes through on the role's mandate. A change that removes or weakens a check, review or approval loosens a rule (run.md D5), so it needs that rule's approvers. A rule's approvers may include a role. A person who wants a role to loosen rules within its own area names it among the approvers, and so hands that power to the role. A change that moves who answers a card still needs the account the card is addressed to (`people.md`, premise 2).
+
+For most people who use an app, pipelines are invisible. An agent sets them up and runs them on the person's behalf, and the person sees only what is being handled for them (decision 4).
+
+Rejected:
+- Pipelines are declared only in the app, so a role proposes a change as a new app version. This is the most auditable option, and is what Yard does today. But a role could then only ask for changes to a pipeline it runs, and adding a check in a household would need a software release.
+- The steps are declared in the app and only the staffing is data. This is safe, but adding a canary step or an extra check still needs a release.
