@@ -141,6 +141,8 @@ Recommendation: A, built as C underneath. Kinds are presets of properties, as st
 
 What breaks it: digests. A realtor wants "12 new leads" as one item, not twelve. That is a know item holding a list, which A allows; it breaks if a digest must hold a decide item inside it, which A forbids on purpose.
 
+Decided, replacing the options above. The inbox holds only the platform's own asks: questions a run's permission check puts to a person (run.md D5 step 4), and asks a person started that wait on others. Only an answer to one of these is an approval, recorded with its provenance (run.md D6). Apps' items are opaque to Fiber. An app may use the platform's notification service: the platform delivers the item to the person's devices, under their quiet hours and the deployment's rules (premise 6), and returns any response to the app as an arrival, which is input to the app and never an approval. A notification may offer to start a session from it. Kinds, digests and sorting of app items are each app's business. Rejected: fixed platform kinds (A); app-defined kinds in the inbox (B); app items in the inbox with platform properties (C), which builds a second notification centre on top of the phone's.
+
 ### Q2. A card that one, either or both must answer
 
 Context. Amendment 6 gives an ask that needs N answers, and run.md D6 records provenance per approver. What each approver sees is still open. A and B both get "pay the roofer 4,200". A says yes. What does B see? What if A edits the amount first? What if B says no after A's yes?
