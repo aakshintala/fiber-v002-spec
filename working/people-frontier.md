@@ -218,24 +218,25 @@ Recommendation: A. It is the Q4 rule applied, and the template being the househo
 
 What breaks it: a household that edits the template and removes a protection. That is the owner's recorded act and visible to the other adult (D5). Whether a child's protections may be removed at all is a jurisdiction's question, which its template answers.
 
-Decided. A, primitives only, with no templates. The platform sets no child protection itself, and Fiber ships no default household, company or child setup. It ships developer examples instead: a household example with child protections (no spending, no outside contact without a parent's grant, no ask answered on the child's behalf by a run, those rules marked like law, the parents' read edge ending at majority) and a company example. An app that creates a household or child accounts owns that setup and its rules, and the duties that come with children's data fall on it as the service's operator. Two guarantees keep an app's protections in force: installing or upgrading an app never loosens a rule already in force (app.md decision 4), so a second app cannot weaken them, and a law mark is removed only by the owner's separate recorded act (amendment 5). Wherever this chapter says a setup or default is shipped, an app ships it; Fiber ships examples. Rejected: B, a fixed platform floor for minors, which puts one jurisdiction's idea of childhood in the platform; C, children only through a provider's family account, which leaves households across providers, or with none, without children.
+Decided. A, primitives only, with no templates. The platform sets no child protection itself, and Fiber ships no default household, company or child setup. It ships developer examples instead: a household example with child protections (no spending, no outside contact without a parent's grant, no ask answered on the child's behalf by a run, those rules marked like law, the parents' read edge ending at majority) and a company example. An app that creates a household or child accounts owns that setup and its rules, and the duties that come with children's data fall on it as the service's operator. Two framework guarantees keep an app's protections in force: installing or upgrading an app never loosens a rule already in force (app.md decision 4), so a second app cannot weaken them, and a law mark is removed only by the owner's separate recorded act (amendment 5). Wherever this chapter says a setup or default is shipped, an app ships it; Fiber ships examples. Rejected: B, a fixed platform floor for minors, which puts one jurisdiction's idea of childhood in the platform; C, children only through a provider's family account, which leaves households across providers, or with none, without children.
 
-## Platform guarantees
+## Framework guarantees
 
-The platform provides primitives and encodes no policy. These few hold below any app's setup, because each is what makes the primitives checkable or safe; an app or a deployment's policy cannot turn one off.
+Fiber provides primitives and encodes no policy. These few are Fiber's behaviour as shipped, below any app's setup, because each is what makes the primitives checkable or safe. No app's configuration and no deployment's policy turns one off. A developer who forks Fiber can, so these are framework behaviour, not promises enforced against an app's own author (app.md decision 9).
 
 - Only a person's own request starts an agent-built connector, never an inbound message (app.md amendment 1). An inbound message is a stranger's text; if a setup could let one start a build, an outsider's email could get code installed.
 - Premise 2's three limits: every grant traces to the owner through recorded steps; no one hands on more than they hold; "a card addressed to a named account is answered by that account, or by a delegate that account named, never by one the system picks." Delegation is checkable only if these hold everywhere.
 - Outsiders have no powers: "their messages are arrivals, never answers to a card, never approvals, never loosening" (round one Q6). It follows from premise 1, identity by credential.
 - Fail closed. An expired platform ask is never a yes: the act does not happen, and the ask is recorded as expired, not as a refusal (run.md D6). A call that cannot be judged holds as a logged ask (amendment 6). An app's own asks are opaque to Fiber; their expiry is reported to the app as expired, for the app to interpret.
 - A bot's reach: "A bot's rights in a source never exceed what the run's audience may see" (D7 amendment 4). Otherwise a run reads through its bot what its audience may not.
-- Host floors: a host sets floors its tenants only tighten (amendment 10). A floor a tenant could loosen is not a floor.
 - An answer binds to what was seen: an edit voids answers given to the old version (round two Q2, from run.md D6). A yes to one payment must not approve another.
 - Anyone may end their own membership (round two Q4). Membership is a delegation, and its holder can always renounce it; what happens to the data is the policy's.
 
 - Installing or upgrading an app never loosens a rule already in force (app.md decision 4, amendment 4's diff-asks). An upgrade that asks for more asks a person; one that changes nothing or tightens goes through silently. If this were policy, an app's author would choose its own limits, and one app's update could weaken the protections another app set up (round two Q6).
 
 - The law mark: a law-marked rule stays on when the check is off and through any bulk loosening, and removing the mark is always a separate recorded act, visible to the people it affects (amendment 5). Who may remove it is named on the rule, as for any rule's approvers, defaulting to the owner (round one Q4 as revised). Every protection an app marks like law rests on it.
+
+Deferred with hosting other authors' apps (app.md decision 9): host floors, which a host sets and its tenants only tighten (amendment 10). A floor a tenant could loosen is not a floor.
 
 ## Later rounds
 
@@ -252,4 +253,4 @@ The platform provides primitives and encodes no policy. These few hold below any
 | Acting at one person's request on another's account (C asks, A's account pays, recorded as A's act at C's request), and the sender of record for words R dictated | Q2, Q5; #5737 for the log |
 | An organisation's directory: joining and leaving from its identity provider, nested deployments inheriting members | Q1, Q2; then #5746 |
 | Compliance on a personal phone holding a business deployment (D3's owed gate) | Q1; then #5741, #5742 |
-| A host's moderators reading a deployment's media for one recorded purpose (amendment 10) | Q2; then #5746 |
+| A host's moderators reading a deployment's media for one recorded purpose (amendment 10) | Deferred with hosting (app.md decision 9) |
