@@ -143,3 +143,13 @@ From `working/two-owners.md`, the other gaps are settled as follows:
 The other side often runs no Fiber. A neighbour has no assistant, and the shop has no agent. The shared object is then usually outside both, such as a Google Sheet, a shared calendar or a WhatsApp group. To this side it is a source (app.md decision 7): Fiber reaches it through a connector, reads it into the arrangement's audience, and writes back to it as acts under the rules. Anything written to it is a release, as for a share. The person on the other side is a contact. So the shared object may be hosted by this side (a share), by the other side, or by an outside service (a source). The same rules hold for all three.
 
 Rejected: one form for all cross-owner work. Messages alone leave out the shared sheet people already use. A shared object alone makes one owner host every arrangement.
+
+### 9. How coordination gets into Fiber: proven in Yard, then lifted or rebuilt
+
+Yard proves the decisions where its coordination differs from this chapter before Fiber depends on them (premise 2): pipelines as data (decision 3, already decided for Yard but not yet done), the trigger kinds (decision 1), and ownership by a team (decision 2). Yard's `yardd` already does most of the rest.
+
+Whether Fiber then takes `yardd`'s code or rebuilds from this chapter is decided when coordination moves into Fiber, module by module. The test is Fiber's own requirements: efficiency, binary size and resource use. Code that meets them moves, adapted where the chapter differs. Code that does not is rebuilt. Either way, `yardd` is the reference for behaviour, and its tests are where Fiber's parity tests start.
+
+Rejected:
+- Lifting `yardd` as it stands now. It reuses working code, but it carries the factory's assumptions and has not been measured against Fiber's requirements.
+- Building fresh and moving Yard across at parity. It is clean, but it rebuilds what works, and parity is a moving target while Yard keeps changing.
