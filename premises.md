@@ -20,6 +20,12 @@ Copied from the Fiber map, #5736, when this repository started. Kept here from n
 
    A decision none of the four needs is deferred. If the four apps can be built on Fiber, the framework is general. Children are not among the four. Where a decision yields a primitive children need, the primitive stays, and work specific to children is sequenced after the four. Hosting other authors' apps is deferred (app.md decision 9).
 
+9. **Every decision passes the bitter-lesson test** (`research/bitter-lesson-audit.md`). Ask of each mechanism: would we still want it if models were much better tomorrow?
+   1. If it says who may act, for whom, with whose money, on whose data or with what consent, or if it records what happened, it is a boundary. Fiber holds it, whatever a model says, and fails closed.
+   2. If it says how to do the work, or guesses what a model will get wrong, it is a default. It ships as a setting, preset or policy that a person or an app can replace, and leaves room for a model's judgement without a change to Fiber.
+   3. A model may make the system more careful on its own judgement. Only a recorded act by someone with the authority makes it less careful.
+   4. A fixed list is allowed only where a person must read it. The judgement inside each entry may be a model's, and is logged.
+
 ## Notes
 ## Decisions so far
 

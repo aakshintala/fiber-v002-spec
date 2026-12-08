@@ -100,6 +100,8 @@ Per-run precision comes from people's answers: a yes scoped to one bill and one 
 
 A rule may strip tools by who is in the audience. The platform sets no such rule itself: an app that serves children ships its own ("no payment tools when a child is in the audience"), and Fiber's developer examples show one (`people.md`, round two Q6). A law-marked rule of this kind holds whatever another app declares, because installing never loosens a rule in force (decision 4) and only the owner's recorded act removes a law mark (amendment 5). Apps may narrow further.
 
+A role is defined by its boundaries: its mandate, the principal it acts for, its audience, its tools and its budget. Fiber enforces those. Everything else an app ships about roles is a replaceable default: how the work is split among specialist roles, their charters' wording, and the steps of a kind of work, such as a lead's or a bill's. A role or a person may change those defaults (coordination decision 3) without a change to Fiber (premise 9).
+
 Rejected: app code builds the start record per run. Most precise, but code decides permissions, and an app bug widens a run, against decision 4.
 
 The runtime's side of this record (lifecycle, log, isolation, credentials) is surveyor's, in the run chapter (aakshintala/fiber#5737).

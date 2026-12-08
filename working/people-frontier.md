@@ -234,7 +234,11 @@ Fiber provides primitives and encodes no policy. These few are Fiber's behaviour
 
 - Installing or upgrading an app never loosens a rule already in force (app.md decision 4, amendment 4's diff-asks). An upgrade that asks for more asks a person; one that changes nothing or tightens goes through silently. If this were policy, an app's author would choose its own limits, and one app's update could weaken the protections another app set up (round two Q6).
 
-- The law mark: a law-marked rule stays on when the check is off and through any bulk loosening, and removing the mark is always a separate recorded act, visible to the people it affects (amendment 5). Who may remove it is named on the rule, as for any rule's approvers, defaulting to the owner (round one Q4 as revised). Every protection an app marks like law rests on it.
+- The law mark: a law-marked rule stays on when the check is off and through any bulk loosening, and removing the mark is always a separate recorded act, visible to the people it affects (amendment 5). Who may remove it is named on the rule, as for any rule's approvers, defaulting to the owner (round one Q4 as revised). Whoever is named must be a person; it is never delegated to an agent account, which may have been steered by text it read. Every protection an app marks like law rests on it.
+
+- Consent comes only from the person: their own answer, or a guardian's, or an outsider's proof of their address with a one-time code (round one Q6). It is never given by an agent account on anyone's behalf, whatever a delegation says. Likeness, voice, marketing and data retention are consents.
+
+- New work starts in the narrowest audience of what started it: a lead's text starts in that lead's audience, and an arrival in one person's channel starts in that person's private audience. Widening is a release (premise 3) by the person whose content it is. An agent proposes the release; it never makes the release itself.
 
 Deferred with hosting other authors' apps (app.md decision 9): host floors, which a host sets and its tenants only tighten (amendment 10). A floor a tenant could loosen is not a floor.
 
