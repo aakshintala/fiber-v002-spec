@@ -1,6 +1,6 @@
 # What an app is (fiber #5738): the design tree
 
-Inputs: ADR 0012 (fiber PR 5733), map #5736, yard `docs/design/workos.md`, and the family assistant paper app beside this file. Fiber's extension packages (`docs/extensions.md`, "What a package holds") are what exists today.
+Inputs: ADR 0012 (fiber PR 5733), map #5736, yard `docs/design/workos.md`, and the paper apps beside this file: the family assistant (multimodal), the realtor, two owners, and the media pipeline. Fiber's extension packages (`docs/extensions.md`, "What a package holds") are what exists today.
 
 ## Premises
 
@@ -11,7 +11,8 @@ Flat statements this round rests on. Each says what changes if it is wrong.
 3. The software factory is an app: tickets, the pipeline, GitHub and lanes are its four parts, not coordination's. ADR 0012. If wrong, the factory's concepts leak into the platform and the family assistant inherits them.
 4. Fiber runs are the only place a model acts. An app's roles reach the world only through runs and their tools. ADR 0012, "Fiber is the runs layer". If wrong, an app could act outside the permission check, and the permission rules question changes.
 5. Apps are proven on paper in yard, then on yard, then built into Fiber. Map premise 2. If wrong, this ticket would need Fiber's packaging decided first (#5742) instead of after.
-6. The proving apps are the family assistant and the factory, with the Work OS as a third paper case. Map notes. If wrong, the edge cases below change.
+6. The proving apps are the family assistant and the factory. The Work OS, the realtor, two owners and the media pipeline are paper cases. Every app may take and give any model kind: text, images, audio, video, and small fast decision models (#5749). If wrong, the edge cases below change.
+8. An app can be a person's only front end to AI. The realtor app replaces his chat apps, so it needs real screens, including a plain conversation with a role about nothing in particular. If wrong, an app could be tools another client calls, and Q1's option B gets stronger.
 7. The coding agent is a Fiber package (extensions, tools, prompt), not an app. It has no kinds of work, board or people. ADR 0012, "The coding agent is Fiber's first package". If wrong, "package" and "app" are one concept and #5742 merges into this ticket.
 
 Premise 7 is the one I am least sure of. ADR 0012 calls the coding agent Fiber's "first package" and lists the coding TUI under apps in its layer diagram. Both readings are in the ADR.
@@ -30,7 +31,9 @@ Options.
 
 Recommendation: A. Premise 4 needs every act to pass a run's check, and a family has nowhere to host B.
 
-What breaks it: inbound webhooks. A bank or a shop that pushes events needs a public URL. A needs the platform to offer an ingress that routes to an app's connector (#5744). Without it, connectors poll.
+The realtor adds two tests. His agents find or build connectors as he needs them (`realtor.md` section 8): under A that is a new package of hosted code, approved before it runs; under B each one is another service someone must host. His app is his only front end (premise 8): under A the platform's client draws the app's screens; under B the app serves its own.
+
+What breaks it: inbound webhooks and strangers. A bank or a shop that pushes events, and the realtor's web form, listing sites and calls, need a public URL. A needs the platform to offer an ingress that routes to an app's connector (#5744). Without it, connectors poll.
 
 ### Q2. Are four parts and screens the whole of an app?
 
@@ -41,7 +44,7 @@ Options.
 - B. Keep five, and fold settings into permission rules. A threshold is a rule's parameter, so it lives with the rule. Fewer concepts, and the ADR's four parts stay as written. But quiet hours and the heating range are not permission rules, and they would need a home anyway.
 - C. Open-ended: an app may declare any data type. Most flexible, as Salesforce custom objects are. It invites each app to rebuild coordination in its own tables, which premise 2 rules out.
 
-Recommendation: A. Settings show up in all three paper apps: the factory's thresholds and models, the Work OS's "may reply", and the family's amount.
+Recommendation: A. Settings show up in every paper app: the factory's thresholds and models, the Work OS's "may reply", the family's amount, the realtor's per-stranger spend cap, and the media pipeline's cost per episode.
 
 What breaks it: an app that needs a setting per person ("my quiet hours"), not per deployment. Settings need a scope: deployment, audience or person.
 
@@ -79,6 +82,8 @@ Options.
 
 Recommendation: A. The per-run precision B wants comes from grants scoped by arguments (ADR item 6), which coordination issues from people's answers, not from app code.
 
+The paper apps add two fields. A role is given a model kind, not a model name: "a speech-to-text model" (`media-pipeline.md`). And three apps put a small fast model in front of the roles to sort what arrives; that is either a role with a cheap profile, or a platform step before any role wakes. Budget is per piece of work across kinds that bill differently (per minute, per image, per token), in all four apps.
+
 What breaks it: a role whose tools depend on the audience. The helper for C must never get the pay tool, even if a profile lists it. A needs profiles that may vary by audience, or a platform rule that strips tools by audience.
 
 Surveyor input: whether Fiber's start record takes a run profile by name or the full contents, and whether the audience key and the "acting for" person are two fields or one.
@@ -92,6 +97,8 @@ Options.
 - B. The platform has one rule language and people write rules. The app declares only its actions and their arguments. Most flexible for an organisation. A family will not write rules.
 
 Recommendation: A, with B's language underneath so an organisation can add its own rules later.
+
+The paper apps add three kinds of rule that are not about an action's arguments. Rules about content: the realtor's replies must give no legal advice and follow fair-housing wording, and the media pipeline bans real faces without consent. Rules about spend: a cap per stranger, per episode. Rules about how the answer came: a spoken yes counts only below an amount. A content rule checks what a run says, not only what it does, so it cannot be enforced only at the tool call.
 
 What breaks it: a rule that needs history ("25% above usual"). Arguments alone are not enough; the rule needs a query. Either the check is a role's job before it asks, or the rule language reads the app's records. That is the line between #5738 and #5740.
 
@@ -112,3 +119,7 @@ Surveyor input: Fiber enforces the check at the tool call. Whether Fiber evaluat
 | An inbound ingress for connectors | Q1, #5744 |
 | The factory rewritten as an app, as the proof | Q1 to Q6, #5740 |
 | Billing per app in a shared deployment | Q3; the map lists billing as not yet specified |
+| People with no account who start or join work: leads, a plumber, another owner's agent | Q3, #5739 |
+| Who approves a connector an agent found or built, and what it may do at first | Q1, Q4, Q6; then #5742 |
+| A plain conversation with a role, attached to nothing: the platform's or each app's | Q1, premise 8; then #5741 |
+| Large files (photos, audio, video) as part of the work: where they live and how posts refer to them | Q2; then #5749 |
