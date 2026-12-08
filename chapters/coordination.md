@@ -140,4 +140,6 @@ From `working/two-owners.md`, the other gaps are settled as follows:
 - **Introducing a counterpart (gap 2):** a person adds it as a contact.
 - **Who sent a message, A2A as the wire, and a deployment's identity (gaps 1, 8 and 9):** these go to the protocol chapter (aakshintala/fiber#5745).
 
+The other side often runs no Fiber. A neighbour has no assistant, and the shop has no agent. The shared object is then usually outside both, such as a Google Sheet, a shared calendar or a WhatsApp group. To this side it is a source (app.md decision 7): Fiber reaches it through a connector, reads it into the arrangement's audience, and writes back to it as acts under the rules. Anything written to it is a release, as for a share. The person on the other side is a contact. So the shared object may be hosted by this side (a share), by the other side, or by an outside service (a source). The same rules hold for all three.
+
 Rejected: one form for all cross-owner work. Messages alone leave out the shared sheet people already use. A shared object alone makes one owner host every arrangement.
