@@ -104,6 +104,19 @@ Rejected: app code builds the start record per run. Most precise, but code decid
 
 The runtime's side of this record (lifecycle, log, isolation, credentials) is surveyor's, in the run chapter (aakshintala/fiber#5737).
 
+### 9. Fiber is an open-source framework; hosting other authors' apps is deferred
+
+Fiber is an open-source framework for building agent apps: multi-provider, performant and efficient, with the people model in this design (audiences, delegation, the permission check, contacts) as what sets it apart. A developer builds an app with Fiber and runs it as one or more deployments. Several apps by one author may share a deployment, as Google's apps share one account. People install the app and never see Fiber.
+
+What follows for the rest of this design:
+- "The platform" in these chapters is the platform layer of Fiber as shipped (decision 6), run by the app's developer or by whoever self-hosts it. It is not a service run for others.
+- The guarantees (`people.md`, "Framework guarantees") are Fiber's behaviour as shipped. No app's configuration and no deployment's policy turns one off. A developer who forks Fiber can, so they are not promises enforced against an app's own author.
+- Decisions 1 to 8 hold unchanged. Each was needed for one app, or for several apps in one deployment.
+
+Deferred: a host for apps by many authors, installed into one person's or one organisation's space, with the guarantees enforced against every app. That is a hosted platform, a business beside Vercel- and Lovable-style hosting with an app store, and is worth building only if Fiber or apps built on it find users. Amendment 10 is its starting point. Nothing in this design blocks it.
+
+Rejected: a hosted platform now. It is the only shape in which the guarantees bind an app's author, and it is a much larger build that needs users before it is worth anything.
+
 ## Pressure test
 
 Decisions 1 to 8 were tested against an autonomous factory, a hosted service, upgrades mid-run, hostile code, outages, children, guests, strangers, departing employees and regulation. The guarantees were stated about rules; capability also comes through connector code, upgrades, settings and start records. These amendments restate them in terms of what a run can do.
@@ -128,7 +141,7 @@ Decisions 1 to 8 were tested against an autonomous factory, a hosted service, up
    Triage is a platform step, not each app's.
 
    Rejected: every channel bound to one app (fails for a person's own channels, which many apps care about); every app sees every arrival and claims its own (duplicates, and races when two claim).
-10. A host above deployments (decision 3; from `working/generative-show.md`). A hosted service is the top owner over the unrelated deployments it runs. It may set floors that its deployments only tighten: spend floors under each household's caps, law-marked rules no deployment owner can remove, and moderation access for one recorded purpose, which data policy must allow and record. Nested deployments cover the inside of one organisation; the host covers unrelated tenants (machines, scale).
+10. A host above deployments (decision 3; from `working/generative-show.md`). Deferred with hosting other authors' apps (decision 9). A hosted service is the top owner over the unrelated deployments it runs. It may set floors that its deployments only tighten: spend floors under each household's caps, law-marked rules no deployment owner can remove, and moderation access for one recorded purpose, which data policy must allow and record. Nested deployments cover the inside of one organisation; the host covers unrelated tenants (machines, scale).
 11. Connectors at scale (amendment 1). The rule is that a connector never crosses deployments. One process per deployment is one way to hold it; a connector shared by many deployments must isolate each call instead.
 12. Delegated acts (decision 1). The guarantee covers every act a run takes or delegates. A game engine that makes real-time model calls outside any run acts under a budget lease and content rules a run granted; it is not an unchecked exception.
 13. Setting scope (decision 2). A setting's scope may be any kind of work ("this series"), as well as the deployment, an audience or a person.
