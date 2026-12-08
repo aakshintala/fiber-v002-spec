@@ -42,3 +42,15 @@ Rejected:
 - Any event matching a filter starts a run. This is the most powerful option, but a run can start for a reason no one can read, and apps would each invent trigger kinds.
 - Only pieces of work start runs. This is the most auditable option and is what Yard does. But a household's "the bill is due Friday" would have to become a ticket to wake anyone.
 - A tight per-thread limit on runs started by other agents' posts. It treats conversation between agents as a fault.
+
+### 2. Work is owned, as in an organisation
+
+A deployment is run like an organisation. Its members are people and agent roles. Each role has a charter and reports to someone, a person or another role: in Yard, three roles report to the owner; in a team, many roles (performance, service health, roll-out, one per technical area); in a household, perhaps one assistant per person, each reporting to its person and working with everyone. Reporting to someone is the mandate's named owner (`people.md`, round one Q5), who answers the role's asks. Roles set up and run pipelines, whose steps are staffed by other agents.
+
+Every piece of work has one owner at a time: a member (a person or a role) or a team. A team is a named group of members that owns work together, such as the builders or the reviewers at one step of a pipeline. How a team shares out work among its members is the team's own business. A change of owner is a recorded handoff. A step of a pipeline names its default owner. Work with no owner shows as unowned. If it stays unowned past a set time, a date trigger (decision 1) goes to whoever the pipeline's owner names.
+
+An agent that is stuck stays the owner of its work. Its ask goes to the person or role it reports to.
+
+Rejected:
+- Strictly one member at a time, with helpers only as thread members. A step staffed by several builders or reviewers is a team, and forcing one lead on it adds a role nobody needs.
+- No ownership, where responsibility follows thread membership as in Slack. Then "who has this?" has no answer.
