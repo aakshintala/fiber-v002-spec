@@ -124,25 +124,101 @@ What breaks it: a long bearer link. A client's page that lasts four months is a 
 
 Decided. A. An outsider is a contact, known by a channel address or a link the deployment issued, in exactly the audiences the work gives them, with no powers. A link is a bearer capability: one audience, expiring, revocable, logged per use; a long-lived link asks for the one-time code again on a new device, and its holder is told when it is opened. Where an outsider must stand behind something (a signature, consent to a voice clone), they prove control of the address once with a one-time code, recorded with the consent. A member may invite a contact to be a guest or member, keeping their audiences and history. A contact who is a member elsewhere stays a separate identity until linked; linking by an identity their own provider vouches for (premise 4) is a later round, with two-owners. Rejected: B, a light account for every outsider, which loses leads at the first message; C, outsiders outside the model, which leaves client pages, sitter links and consent nowhere to live.
 
+## Round two
+
+The inbox and the life of a membership. It rests on round one's decisions and premise 6 as revised: an inbox per deployment, merged by the client.
+
+### Q1. What kinds of item does an inbox hold, and how does each leave?
+
+Context. Every paper app puts things in front of a person: a payment to approve, a listing that went live, a reply R is waiting for, a bin day. If every item looks alike, the approval drowns in the notices; if each app invents its own kinds, the merged inbox of premise 6 has nothing to merge on. Each kind also needs a way out, or the inbox only grows: answered, read, done, snoozed, expired, or withdrawn because the run that asked has ended.
+
+Options.
+- A. A small fixed set the platform defines. Decide (a card: someone must answer; leaves when answered, expired or withdrawn), know (a notice; leaves when read or dismissed), waiting (an ask of yours that others owe; leaves when they answer or you withdraw it), and reminder (a date; leaves when done or snoozed). Apps fill the content and never add a kind. Gmail's split of primary and updates, and GitHub's "review requested" against "subscribed", are this shape. The merged view sorts across deployments on the kind, and a person learns four words once.
+- B. Kinds per app. An app declares its own ("showing request", "permission slip") with its own way out. Closest to each domain, and how most phone notifications work today. The merged view can only sort by time, and an app can make its notices look like cards that need an answer.
+- C. One kind with properties. Every item has: needs an answer or not, a due date or not, who owes it. The platform derives the rest. Most general, the same mechanism underneath A. The client has to rebuild A's names to show it to anyone.
+
+Recommendation: A, built as C underneath. Kinds are presets of properties, as standings are presets of grants (premise 3). The decide kind belongs to the platform alone: only an ask from a run's permission check (run.md D6) or an N-answer ask creates one, so an app cannot dress a notice up as a decision. An item withdrawn because its run ended leaves with a line saying why, never silently.
+
+What breaks it: digests. A realtor wants "12 new leads" as one item, not twelve. That is a know item holding a list, which A allows; it breaks if a digest must hold a decide item inside it, which A forbids on purpose.
+
+### Q2. A card that one, either or both must answer
+
+Context. Amendment 6 gives an ask that needs N answers, and run.md D6 records provenance per approver. What each approver sees is still open. A and B both get "pay the roofer 4,200". A says yes. What does B see? What if A edits the amount first? What if B says no after A's yes?
+
+Options.
+- A. Shown in each approver's inbox, with partial state visible to them all ("A said yes, waiting on you"). The rule decides the end: either needs one yes, both needs every yes, any no ends a "both" card. An edit by one approver voids the answers given to the old version and asks the others again with the edit shown. Each answer is logged as it arrives.
+- B. Answers hidden until the card resolves. Each approver decides without seeing the others, as sealed votes do. No one approves because the other did. Slower, and a household finds it strange that B cannot see A already said yes.
+- C. One person answers and forwards. A answers and the card moves to B. Simple, and how paper permission slips go. It orders two equals, and a card waits on whoever is first.
+
+Recommendation: A. A household and a team both expect to see where a decision stands. Sealed answers suit a board vote, which a rule can still ask for as an option ("answers hidden until all are in"). An edit voiding earlier answers follows from D6: an answer approves the exact arguments it saw. A card that waits past its expiry ends as expired for those who did not answer, recorded per approver.
+
+What breaks it: one approver who never answers. "Both" with B away for two weeks means the roofer is not paid. A rule may name a fallback after a time ("both, or A alone after 3 days"); that fallback is a loosening and needs B's agreement when the rule is set (Q4 of round one).
+
+### Q3. Notifications and quiet hours
+
+Context. Premise 6 lets a person keep work out of the evening. Notifications are the other half: which items wake a phone, when, and on which channel. A payment card at 2am, a bin day reminder, a security alert, a voice assistant in the car reading a card aloud. Channel rules belong to #5741; this question is who sets what.
+
+Options.
+- A. The person sets. Quiet hours and what wakes them, per deployment, as iOS Focus does. The deployment may mark a narrow class that breaks through (on call, a safety alert), and the person sees that class when joining. An app declares urgency on a fixed scale; it does not choose when a phone rings.
+- B. The deployment sets. An organisation decides when its people are reached, as on-call tools do. Predictable for the team, and it puts the employer in charge of a person's evening.
+- C. The app sets. Each app knows its own urgency. Most apps then say everything is urgent.
+
+Recommendation: A. The deployment's break-through class is a rule like any other: visible, recorded, and shown to the person before they join. A decide item that expires during quiet hours expires; it is not a reason to wake someone unless its urgency is in the break-through class. On a channel that cannot show a card (driving), a card is read aloud only where a rule allows a spoken answer for it (run.md D6); otherwise it waits.
+
+What breaks it: a parent's alert about a child (C asked to be picked up). That is a household's break-through class, which A allows. It breaks if the person may not turn it off for themselves at all, which A leaves to the deployment's rule.
+
+### Q4. A member leaving
+
+Context. Amendment 3 gives the owner the data when a member leaves, and ends the member's shares into it. Round one adds: a person's standing grants end with the membership, and mandates they own pass to the owner until someone is named (Q5). Open: the leaver's private audience, runs acting for them, and a household of two equals splitting up, where the owner is "A and B" and neither can be the one who keeps everything.
+
+Options.
+- A. Amendment 3 as written. The owner keeps everything, including the leaver's private audience. Right for a company with legal holds. In a household it means one adult keeps the other's private notes.
+- B. A person's private audience is theirs. On leaving they take an export, and the deployment deletes it, unless its data policy holds it (an organisation, a legal hold), which the person sees when joining. Shared audiences stay.
+- C. B, and co-owners split. A co-owner may leave alone at any time, without the other's agreement, and takes their private audience and a copy of every shared audience they belonged to. The remaining co-owner keeps the deployment. Nobody removes a co-owner; a co-owner only leaves.
+
+Recommendation: C, which amends amendment 3. The default follows the data policy: an organisation's keeps (A), a household's lets go (B). Leaving never needs another person's approval, because a person leaving an abusive household must not need the abuser's yes; for the same reason, leaving can be done quietly, with the others told it happened and not before. Runs acting for the leaver end, recorded as ended because the principal left. Children's audiences are Q6's, not split by this rule.
+
+What breaks it: the shared copy. A leaving co-owner taking a copy of the household's shared audiences takes B's half of shared history too. That is the paper equivalent of both keeping the photo albums, and it is the default; a deployment may set its data policy to keep shared audiences on leaving, as a rule both agreed to.
+
+### Q5. The helper reading client content
+
+Context. Premise 3 gives H administration without content. H still has to fix things: a run failing on one client's documents, a connector mangling one thread. run.md D7 keeps content out of the log by reference, so most fixing needs no content. Some does.
+
+Options.
+- A. A grant from R for each incident, naming the items or audience, the reason and an expiry, shown to R while it is live and logged per read. H reads nothing without it.
+- B. H's standing includes reading, with an audit afterwards. Fast, and how most IT support works. R learns what H read only by looking.
+- C. H never reads. R sends redacted diagnostics. Safest. Some failures cannot be seen without the content, and R is not a support engineer.
+
+Recommendation: A, with C first. The platform gives H errors, run logs with content references and hashes, and usage, which fixes most failures. Content needs R's grant, which is premise 2's delegation scoped by Q3's audience, and expires. No emergency path without R: if R is unreachable, H waits. A deployment with several people may name who grants H access (the owner's rule), so R is not the only door.
+
+What breaks it: a regulated business where R must not grant access to a client's data without the client's consent. That is a law-marked rule requiring the client's consent too, which A's grant can require; it needs the consent record from round one's Q6.
+
+### Q6. Children
+
+Context. The paper apps have C, who may ask but never approve or spend (round one Q2's limited member), whose private audience a parent may read under a recorded rule (Q3), and whose protections are marked like law (Q4). Open: where the age comes from, what the platform itself marks, and what happens at 18.
+
+Options.
+- A. Age as a recorded fact, from the identity provider where it has one (Apple and Google family accounts carry it), otherwise from the parents' statement, recorded as theirs. Protections follow age bands the platform sets per jurisdiction and marks like law. At majority the platform ends the parents' read edge into the child's private audience, tells the person, and offers them membership or leaving with their audience (Q4). Parents cannot extend it.
+- B. No age. A child is a limited member, and parents manage everything by hand. Simplest. Nothing changes at 18 unless a parent remembers, and the platform cannot mark any protection as law.
+- C. Children only through a provider's family account. Fiber inherits Apple's or Google's controls. Consistent with premise 4. Households across providers, or without one, have no children at all.
+
+Recommendation: A. Premise 4 still holds: the provider supplies the age where it has it, and Fiber records who said so where it does not. What parents already read stays read; new reads stop at majority. The platform's own marks are few: no spending, no card answered on the child's behalf by a run, no outside contact (Q6 of round one) without a parent's grant. Everything else is the household's rule.
+
+What breaks it: jurisdictions. Consent ages differ (13 in the US for online services, 13 to 16 under GDPR by country, 18 for majority in most places), and a family may cross a border. A sets bands per jurisdiction and takes the deployment's declared one; a family living across two needs the stricter, and that is a later round.
+
 ## Later rounds
 
 | Question | Waits on |
 |---|---|
-| The inbox's kinds of item (decide, read, waiting on you, reminder) and how each leaves: answered, read, done, snoozed, expired | Q2 (who may answer), Q3 (what shows) |
 | Order, grouping and the combined view across deployments, labelled by origin | Q1 (where the merge happens), D3 |
 | What a sender sees: delivered, read, answered; and whether that is itself visible to the audience | Q3 |
-| Notifications: which items wake a person, quiet hours per person, channel rules (no card while driving) | Q2, the inbox kinds; then #5741 |
-| A card that one, either or both must answer: shown in each inbox, partial state ("A said yes"), leaving the others when answered | Q2, amendment 6's N-answer ask |
-| A member leaving: their alone audience, their standing grants, mandates they own, runs acting for them. Amendment 3 gives the owner the data; a household of two equals splitting up may need that amended for "A alone" | Q1, Q2, Q5 |
 | A guest's stay ending: links revoked, memory of the stay, what the guest may keep | Q3, Q6 |
 | Who may grant a share across deployments, what it carries, and how it is revoked | Q1, Q3; the two-owners mechanism (#5740, #5745) |
-| The helper H: reading client content under a grant naming what, why and until when, visible to R | Q2 (administrator standing), Q3 |
 | Access to shared stores (people, calendar, files, media) by app and by audience; merging A's Google and B's iCloud contacts | Q3, D7; then #5742 |
 | Who installs, upgrades and removes an app | Q2 |
 | Who approves an agent-built connector's manifest (amendment 1): the owner, the helper, or a check | Q2, Q4 |
 | Consent as a recorded fact: likeness, voice, marketing, data retention; which only the person may give | Q6 |
 | Acting at one person's request on another's account (C asks, A's account pays, recorded as A's act at C's request), and the sender of record for words R dictated | Q2, Q5; #5737 for the log |
-| Children: age, the platform marks on their protections, and a child becoming an adult | Q2, Q4 |
 | An organisation's directory: joining and leaving from its identity provider, nested deployments inheriting members | Q1, Q2; then #5746 |
 | Compliance on a personal phone holding a business deployment (D3's owed gate) | Q1; then #5741, #5742 |
 | A host's moderators reading a deployment's media for one recorded purpose (amendment 10) | Q2; then #5746 |
