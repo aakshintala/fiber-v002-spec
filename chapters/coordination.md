@@ -117,3 +117,27 @@ Rejected: decisions as ordinary posts, found by search. This adds no primitive, 
 - **Cards are the platform's asks** (`people.md`, round two Q1). Coordination adds no other kind.
 - **Schedules and date wakes** are decision 1's schedule trigger.
 - **Conflicting mandates** (premise 4). When two mandates disagree about one act, the act is held and both mandates' owners are asked. This follows from the fail-closed guarantee. A deployment may set an order between mandates ("the security freeze wins over merges"). That order is a rule with approvers, so it cannot be loosened silently.
+
+### 8. Work between two owners: messages, or a share
+
+Work between two deployments, such as a carpool between two households, a purchase from a shop's agent, or a team working with a vendor's team, takes one of three forms. Fiber does not pick between them. The agents or the app pick per arrangement (premise 9).
+- **Messages only.** Each side keeps its own piece of work, and the sides keep in step through the crossing thread (decision 5). Fiber adds nothing for this.
+- **Each side's own copy, kept in step by messages.** These are structured messages, which an app builds on the first form. Fiber adds nothing for this either.
+- **A share across deployments.** This is the one primitive.
+  - One side hosts a thread or a piece of work and holds its data under its own policy. It invites the other side's people or agents as guests.
+  - A guest posts and edits within what the host grants. A guest's edit is a write to the host's object, but it is never an approval and never a loosening, as for contacts.
+  - The host side's rules decide who may create and revoke a share. The guest side's rules decide who may join one. On the guest side, anything that goes into the share is a release (`people.md`, framework guarantees).
+  - Each guest side keeps its own copy, in its own log, of everything it saw and sent. Leaving or being removed costs it no record, and a dispute ("you said Tuesdays") can be settled from either side's log.
+
+From `working/two-owners.md`, the other gaps are settled as follows:
+- **The thread with two halves (gap 3):** decision 5.
+- **An outside request is never an approval (gap 4):** contacts.
+- **Sharing the fewest fields (gap 5):** a release, with standing grants per counterpart.
+- **Consent (gap 6):** a framework guarantee.
+- **Payment requests (gap 7):** this side's connector pays after this side's approval, and signs outside the run.
+- **Disputes (gap 10):** the log.
+- **Rate and spend toward a counterpart (gap 11):** the per-stranger caps.
+- **Introducing a counterpart (gap 2):** a person adds it as a contact.
+- **Who sent a message, A2A as the wire, and a deployment's identity (gaps 1, 8 and 9):** these go to the protocol chapter (aakshintala/fiber#5745).
+
+Rejected: one form for all cross-owner work. Messages alone leave out the shared sheet people already use. A shared object alone makes one owner host every arrangement.
