@@ -80,11 +80,19 @@ A business with a system of record (a CRM, a listing database, a drive) need not
 
 Rejected: each app owns its data and syncs entirely. Cleaner app boundaries, but two apps in one household sync the same contacts twice, the copies drift under two policies, and compliance controls hold only where each app follows them.
 
-Owed: whether a source is a connector or its own kind of part (packaging); the shared stores' access model (people); large media (model kinds, aakshintala/fiber#5749).
+Tested against an enterprise factory reading Jira, and a family whose data is spread over Google, iCloud and their devices:
+
+1. The platform rarely holds the main copy. It holds its own work state (board, threads, asks, decisions), records with no other home, and caches the data policy allows. Everything else is a source.
+2. When a source is the system of record (a Jira issue), the platform's copy is a view of it plus the platform's own state, and changes go back through the source as actions under the rules.
+3. A shared store is one interface over several backends (one adult's contacts in Google, the other's in iCloud) and merges duplicates. Some sources can run only on a person's device (a signed-in Mac or iPhone), so connectors may run there (machines, aakshintala/fiber#5744).
+4. A run reaches a source either as the principal it acts for, with a delegated credential, or as its own bot identity (a Jira bot user, the assistant's own email address, a GitHub App). The profile chooses per action; the default is the principal's credential for reading their own data and the bot for acts others see. On-behalf-of is a person, or the organisation under a standing mandate granted to a role ("may merge green pull requests in these repos, up to $X a week"), which names who approved it and when. A bot's rights in a source never exceed what the run's audience may see. Every outside act records the bot and either the person or the mandate.
+5. A model provider is a destination under data policy. A model kind resolves only to providers allowed for the data in the run (run, aakshintala/fiber#5737).
+
+Owed: whether a source is a connector or its own kind of part (packaging); the shared stores' access model and mandates (people); large media (model kinds, aakshintala/fiber#5749).
 
 ### 8. What an app hands a run: a profile per role, filled by the platform
 
-The app declares a run profile per role: tools, instructions, reviewer on or off, a no-progress limit, and a model kind ("a speech-to-text model") rather than a model name. At start the platform adds what only it knows: on-behalf-of (one person, whose authority, grants and budget the run spends, and who answers its asks), audience (a set: who may see its output, and its memory scope), standing grants, and the budget as a lease the runtime spends locally and asks to renew; running out holds the run, it does not fail it.
+The app declares a run profile per role: tools, instructions, reviewer on or off, a no-progress limit, and a model kind ("a speech-to-text model") rather than a model name. At start the platform adds what only it knows: on-behalf-of (one principal, a person or the organisation under a standing mandate (decision 7), whose authority, grants and budget the run spends, and who answers its asks), audience (a set: who may see its output, and its memory scope), standing grants, and the budget as a lease the runtime spends locally and asks to renew; running out holds the run, it does not fail it.
 
 The runtime gets one start record with the full resolved contents, fixed for the run's life. It names the profile and its version as provenance, and both the model kind and the model it resolved to, so a run resumes after an app upgrade and "which model ran" is answerable from the log. Rule changes during a run, such as a new standing grant, arrive as logged events that apply from the next call.
 
