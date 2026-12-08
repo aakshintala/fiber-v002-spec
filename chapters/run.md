@@ -61,21 +61,21 @@ Rejected: success and failure as exit codes only. A caller supervising a run for
 
 The profile sets a no-progress limit. A run makes progress when a model turn finishes with a tool call that runs, or with a final message. Time in the waiting state doesn't count against the limit: a run waiting three days on a parent's answer is not stuck. When the limit passes with no progress, the runtime ends the run as out of progress and records the last turns as the reason.
 
-Repetition counts as no progress. The same tool call with the same arguments returning the same result, three times in a row, is not progress, and the limit keeps counting.
+Repetition counts as no progress. The same tool call with the same arguments returning the same result, three times in a row, is not progress, and the limit keeps counting. Waiting on purpose is different: a tool may declare a call as a poll (wait for CI, check an inbox), with its interval. Repeated calls to a declared poll put the run in the waiting state, named after what it polls, so they neither count as progress nor against the limit. Undeclared repetition still counts.
 
 Rejected: a wall-clock limit on the whole run. It ends a role that legitimately lives for weeks, and it never catches a run spinning fast.
 
 ### 5. The permission check: one order, every decision logged
 
 Every tool call passes the same steps, in order, and the first that decides wins:
-1. Local rules (`app.md`, amendment 6). A rule that forbids the call blocks it. Law-marked rules (amendment 5) always apply, even with the check off.
-2. Grants. A grant may be scoped by arguments: a tool plus conditions on its arguments ("send, to this thread only", "pay, this payee, up to this amount"). A call inside a grant whose lease is live is allowed. A call inside an expired or spent lease becomes an ask.
+1. Local rules (`app.md`, amendment 6). A rule decides in one of three ways: it forbids the call, which blocks it; it requires named approvers ("over 1,000 needs both adults"), which sends the call to step 4 with those approvers; or it doesn't apply. Law-marked rules (amendment 5) always apply.
+2. Grants. A grant may be scoped by arguments: a tool plus conditions on its arguments ("send, to this thread only", "pay, this payee, up to this amount"). A call inside a grant whose lease is live is allowed. A call inside an expired or spent lease becomes an ask. A grant never satisfies a rule that requires approvers unless those approvers gave it, recorded in the grant: a standing yes from both adults for one payee covers that payee's payments over 1,000, and one adult's grant doesn't.
 3. The reviewer, if the record turns it on, with the policy and model kind the record names.
 4. An ask to a person, through the platform.
 
 The log records each decision with what decided it: the rule, the grant and its lease, the reviewer and its stage, or the answer and its provenance (decision 6). Fiber logs this today as `permission_resolved` with `decided_by`. The shape stays, and grows the new deciders.
 
-A deployment that turns the check off skips steps 2 to 4 and keeps law-marked rules (amendment 5). The record says so, and so does every decision in the log.
+Which steps a deployment may turn off, and who may turn them off, is people Q4's to decide. Whatever Q4 decides, law-marked rules always apply (amendment 5), the record says what is off, and every decision in the log shows it.
 
 Rejected: the reviewer before grants. A grant is the person's own yes given in advance, and asking a model to second-guess it adds cost and false blocks for nothing.
 
@@ -87,7 +87,7 @@ When the check reaches an ask, the runtime writes an ask event and the run waits
 - when;
 - the verdict: yes, no, or yes with edited arguments.
 
-Rules about how an answer came ("a spoken yes counts only below an amount") are local rules, judged by the runtime on this provenance. A person's edit replaces the call's arguments, and the edited call goes through steps 1 and 2 again (a person can't edit a call past a law-marked rule), but not through the reviewer: the person has seen it. The log keeps both versions and the account that edited them.
+Rules about how an answer came ("a spoken yes counts only below an amount") are local rules, judged by the runtime on this provenance. A person's edit replaces the call's arguments. The edited call goes through step 1 again, and the answering approver must be able to approve it: an edit is allowed only within what that person could have approved for the edited call, under the rules and their own powers, not the run's grants. So a person can't edit a call past a law-marked rule, or raise an amount above their own limit. It doesn't go through the reviewer: the person has seen it. The log keeps both versions and the account that edited them.
 
 An ask may carry an expiry the profile sets. An expired ask is a no, recorded as expired, not as a person's refusal.
 
