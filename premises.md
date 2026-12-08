@@ -16,7 +16,7 @@ Copied from the Fiber map, #5736, when this repository started. Kept here from n
    - Yard;
    - a personal assistant for a household of two adults;
    - a business assistant for a non-technical solo realtor, whose leads and clients have no account;
-   - use at work.
+   - a team at work: several colleagues and their agents in one deployment, working in shared threads, with mandates owned by the team. The shape is a chat app with agents as co-workers, the shape of Yard's console, rather than an editor with an agent beside it.
 
    A decision none of the four needs is deferred. If the four apps can be built on Fiber, the framework is general. Children are not among the four. Where a decision yields a primitive children need, the primitive stays, and work specific to children is sequenced after the four. Hosting other authors' apps is deferred (app.md decision 9).
 
