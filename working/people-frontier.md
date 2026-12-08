@@ -26,7 +26,9 @@ Flat statements this round rests on. Each says what changes if it is wrong.
 5. Most people a deployment deals with have no account in it. Leads, the plumber, the babysitter, the other side's agent, a lawyer emailing a draft, a podcast guest. They outnumber members in every paper app except the factory. If wrong, outsiders could be handled as an edge case after members, and Q6 moves to a later round.
 6. Revised, still open: each deployment has its own inbox. The person's client may show them merged, or merged by schedule ("work stops at 6"), and a deployment may refuse to be merged and require its own managed client, as Android's work profile and iOS managed apps do. Where a work deployment allows it, the personal inbox may show a count of what is waiting at work without its content. The earlier premise, one inbox per person across every deployment, was dropped because it removes the line between work and home that a person needs to keep.
 
-Premise 3 is the one I am least sure of. Every system the paper apps lean on (Slack, Google Workspace, Apple Family Sharing) mixes standing and visibility in one role. Keeping them apart is cleaner on paper and doubles what a non-technical owner has to understand.
+Premise 3 holds after discussion. Named standings (owner, member, guest) are presets that set powers and audiences together, so the common case reads like Slack; the two stay separate underneath because the helper, an IT administrator and an outside auditor each need one without the other. Rejected: one role bundling both, as Slack, Google Workspace and Apple Family Sharing do.
+
+With premises 2 to 4 settled, Q1 and Q2 mostly follow: a member record per deployment, signing in through a provider or a passkey (B, one global Fiber account, is ruled out by premise 4); powers are grants traced to the owner, and standings are presets (Q2's A over C). Round one's open questions start at Q3.
 
 The owner of a deployment is one entity (a person, a couple, the parents, a company), not necessarily one person. Which people act for it, and by what rule, is Q2.
 
