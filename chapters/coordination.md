@@ -66,3 +66,23 @@ For most people who use an app, pipelines are invisible. An agent sets them up a
 Rejected:
 - Pipelines are declared only in the app, so a role proposes a change as a new app version. This is the most auditable option. But a role could then only ask for changes to a pipeline it runs, and adding a check in a household would need a software release. Yard's pipeline is still in its code today, but only because the move to data has been deferred. The decision to make it data is already taken.
 - The steps are declared in the app and only the staffing is data. This is safe, but adding a canary step or an extra check still needs a release.
+
+### 4. What done means: an agreement in outcomes, kept current by corrections
+
+A piece of work carries its done criteria and its ask-first conditions. In Yard, design writes them as a ticket's "Done when". In a personal assistant, the agent and the person agree on them in conversation.
+
+Before an agent takes on a job, it writes an agreement in a few plain lines:
+- what it handles;
+- what handled looks like, as outcomes the person can see ("paid by the due date, receipt filed");
+- when it asks first ("anything over $200, or a new payee");
+- what it reports afterwards.
+
+The person approves it once. The pipeline behind it stays out of sight. Each outcome report says done in the agreement's own words.
+
+When the person corrects an outcome, the agent proposes a one-line change to the agreement, and nothing changes silently. An ask-first condition is dropped only when the person agrees ("you have approved the electric bill eight times; pay it without asking?"). That is a loosening and the person's recorded act.
+
+A vague request gets at most a couple of questions. If the agent cannot write at least one outcome the person can see, it does not take the job. Until the agreement is approved, the agent may prepare, such as gathering bills or drafting a payment, but acts on no grant it does not already hold.
+
+Rejected:
+- Learning from corrections alone, with nothing agreed up front. This is how a new employee learns, but the early mistakes land on real bills, and the agent's idea of done is never written where the person can read or change it.
+- Jobs that apps ship with done already defined. This fails on the first job the app's developer did not foresee, and a general model writing the agreement should do better than a fixed list of jobs.
