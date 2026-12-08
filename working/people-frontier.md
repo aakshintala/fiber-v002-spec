@@ -122,6 +122,8 @@ Recommendation: A. Contacts are people the deployment knows about, not people wh
 
 What breaks it: a long bearer link. A client's page that lasts four months is a four-month secret sent by text. A needs the link to require the one-time code again on a new device, and the client to be told when it was opened. A second break: a contact who is also a member somewhere else (the plumber's own deployment, another household). Under A they are two unrelated identities until someone introduces them, which is premise 4's cost again.
 
+Decided. A. An outsider is a contact, known by a channel address or a link the deployment issued, in exactly the audiences the work gives them, with no powers. A link is a bearer capability: one audience, expiring, revocable, logged per use; a long-lived link asks for the one-time code again on a new device, and its holder is told when it is opened. Where an outsider must stand behind something (a signature, consent to a voice clone), they prove control of the address once with a one-time code, recorded with the consent. A member may invite a contact to be a guest or member, keeping their audiences and history. A contact who is a member elsewhere stays a separate identity until linked; linking by an identity their own provider vouches for (premise 4) is a later round, with two-owners. Rejected: B, a light account for every outsider, which loses leads at the first message; C, outsiders outside the model, which leaves client pages, sitter links and consent nowhere to live.
+
 ## Later rounds
 
 | Question | Waits on |
