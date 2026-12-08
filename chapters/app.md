@@ -29,3 +29,15 @@ Settings are held by the platform that hosts the app, because the app has no ser
 A record that never closes (a warranty) is a kind of work with no states. Audiences are the people model's (aakshintala/fiber#5739), not an app's part.
 
 Rejected: a setting as a parameter of a permission rule. It keeps four parts and one place for every limit, but values that limit nothing (quiet hours, the heating range, the factory's model choices) would have no home.
+
+### 3. A deployment is a group of people; a person spans deployments
+
+A deployment is a group of people and the data they share: a household, a business. It runs several apps when the same people use them. When the people differ, the deployment differs: a realtor's business (him, co-workers, strangers, perhaps owned by a brokerage) and his household (him, his wife, later children) are two deployments.
+
+A person may belong to several deployments. The client signs in to each and may show them together, one inbox labelled by where each item came from; the data stays apart.
+
+Context crosses deployments only through a share a person makes, narrow and named: his business deployment shares his calendar's busy times with his household, and nothing else. A share uses the same mechanism as two owners' deployments dealing with each other (`working/two-owners.md`), so that mechanism is a dependency of this chapter as well as coordination's. An agent that finds a gap asks for the share; the person's yes creates it.
+
+Rejected: an app per deployment (the boundary is who is in it, not the feature set), and one deployment for all of a person's apps (his wife would sit in his business's store, and a brokerage could not own its part).
+
+Owed: compliance. A business deployment shown on a personal phone beside a household's will need policy over how the client holds its data: remote wipe of its part, no copying across, retention, and the right to refuse the combined view. Mobile work profiles and managed-app policies are the model. Not specified for v0.0.2; it is a gate before any business use (reach, people, packaging).
