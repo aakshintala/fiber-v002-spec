@@ -89,7 +89,7 @@ When the check reaches an ask, the runtime writes an ask event and the run waits
 
 Rules about how an answer came ("a spoken yes counts only below an amount") are local rules, judged by the runtime on this provenance. A person's edit replaces the call's arguments. The edited call goes through step 1 again, and the answering approver must be able to approve it: an edit is allowed only within what that person could have approved for the edited call, under the rules and their own powers, not the run's grants. So a person can't edit a call past a law-marked rule, or raise an amount above their own limit. It doesn't go through the reviewer: the person has seen it. The log keeps both versions and the account that edited them.
 
-An ask may carry an expiry the profile sets. An expired ask is never a yes: the act doesn't happen, and the log records the ask as expired, not as a refusal. The runtime sees only platform asks. An app's own asks are opaque to it (`people.md`, round two, Q1), and the app decides what their expiry means.
+An ask may carry an expiry the profile sets. An expired ask is never a yes: the act doesn't happen, and the log records the ask as expired, not as a refusal. The runtime sees only platform asks. An app's own asks are opaque to it (`working/people-frontier.md`, round two, Q1), and the app decides what their expiry means.
 
 Rejected: answers as plain yes or no, with who answered left to the platform. The run's log is the audit record, and "who approved this payment" must be answerable from it alone.
 
