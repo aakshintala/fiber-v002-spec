@@ -75,7 +75,7 @@ Every tool call passes the same steps, in order, and the first that decides wins
 
 The log records each decision with what decided it: the rule, the grant and its lease, the reviewer and its stage, or the answer and its provenance (decision 6). Fiber logs this today as `permission_resolved` with `decided_by`. The shape stays, and grows the new deciders.
 
-Which steps a deployment may turn off, and who may turn them off, is people Q4's to decide. Whatever Q4 decides, law-marked rules always apply (amendment 5), the record says what is off, and every decision in the log shows it.
+The runtime has no "check off" switch (`people.md`, Q4). Turning the check off is loosening rules, and the platform resolves the result. The record carries the rules still on for this run, and law-marked rules are always among them. When the run's principal or audience falls in a check-off scope, that scope is a standing grant like any other: it arrives as a lease, decides at step 2, and ends when its lease expires or is revoked. Rule changes during the run arrive as logged events and apply from the next call (`app.md`, decision 8). Every decision in the log names the rule or grant that made it, so a call allowed under a check-off scope says so.
 
 Rejected: the reviewer before grants. A grant is the person's own yes given in advance, and asking a model to second-guess it adds cost and false blocks for nothing.
 
