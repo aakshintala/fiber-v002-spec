@@ -109,7 +109,7 @@ Surveyor input: Fiber enforces the check at the tool call. Whether Fiber evaluat
 | Question | Waits on |
 |---|---|
 | The package format: manifest, directories, versioning against the runtime | Q1, Q2; then #5742 |
-| How screens are built: declared layouts, web components, or a TUI-style slot contract | Q1, Q3; then #5741 |
+| How screens are built: a catalogue of native components the app and the model compose at runtime (generative UI), with a sandboxed web component for the rare screen the catalogue cannot draw | Q1 (settled), Q3; then #5741 |
 | Who installs an app, and who may | Q3, #5739 (people and roles of people) |
 | Which apps' threads a role may read across apps | Q3, #5739 audiences |
 | A person's inbox across apps | Q3; then #5750 |
