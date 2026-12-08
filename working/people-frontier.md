@@ -188,31 +188,35 @@ Recommendation: C, which amends amendment 3. The default follows the data policy
 
 What breaks it: the shared copy. A leaving co-owner taking a copy of the household's shared audiences takes B's half of shared history too. That is the paper equivalent of both keeping the photo albums, and it is the default; a deployment may set its data policy to keep shared audiences on leaving, as a rule both agreed to.
 
+Decided, replacing the options above. The platform encodes no leaving policy; it gives the primitives one is written with. Who keeps what differs by company, household and jurisdiction, so it is the deployment's policy, and the household and company setups are templates someone ships, not platform rules.
+1. Membership ending is a recorded event that apps and policies act on.
+2. Each audience carries a disposition for a member's leaving: kept, given to the leaver as an export, deleted, or deleted after a review. The deployment sets it; an app may propose a default for its own data.
+3. Export of an audience.
+4. Purpose-scoped access: a grant naming one recorded purpose, its items or audience, and an expiry, logged per read and visible to the people whose data it covers while it is live. It is amendment 10's moderation access and the company's review before deletion.
+5. On membership ending, runs acting for the leaver end ("principal left") and grants they made end with their leases (run.md D3, amendment 6).
+6. The policy is readable before joining: an invitation shows it.
+One guarantee stays, as a primitive, not a policy: anyone may end their own membership. Membership is a delegation, and a delegation can always be renounced by its holder, as a person can always leave a Slack workspace or a Google family. What happens to the data then is the policy's; the leaving is not. It covers a person leaving an abusive household. Rejected: a platform rule for who keeps private and shared data, which is policy that differs by deployment and jurisdiction.
+
 ### Q5. The helper reading client content
 
-Context. Premise 3 gives H administration without content. H still has to fix things: a run failing on one client's documents, a connector mangling one thread. run.md D7 keeps content out of the log by reference, so most fixing needs no content. Some does.
-
-Options.
-- A. A grant from R for each incident, naming the items or audience, the reason and an expiry, shown to R while it is live and logged per read. H reads nothing without it.
-- B. H's standing includes reading, with an audit afterwards. Fast, and how most IT support works. R learns what H read only by looking.
-- C. H never reads. R sends redacted diagnostics. Safest. Some failures cannot be seen without the content, and R is not a support engineer.
-
-Recommendation: A, with C first. The platform gives H errors, run logs with content references and hashes, and usage, which fixes most failures. Content needs R's grant, which is premise 2's delegation scoped by Q3's audience, and expires. No emergency path without R: if R is unreachable, H waits. A deployment with several people may name who grants H access (the owner's rule), so R is not the only door.
-
-What breaks it: a regulated business where R must not grant access to a client's data without the client's consent. That is a law-marked rule requiring the client's consent too, which A's grant can require; it needs the consent record from round one's Q6.
+Settled by Q4's primitive 4. H reads client content only under a purpose-scoped grant: one recorded purpose, the items or audience, an expiry, logged per read and visible to R while it is live. Who may grant it (R, or someone the owner's rule names) and whether a client's consent is also required (a law-marked rule, with round one Q6's consent record) are the deployment's policy. Diagnostics without content (errors, run logs with content references and hashes, usage; run.md D7) need no grant.
 
 ### Q6. Children
 
-Context. The paper apps have C, who may ask but never approve or spend (round one Q2's limited member), whose private audience a parent may read under a recorded rule (Q3), and whose protections are marked like law (Q4). Open: where the age comes from, what the platform itself marks, and what happens at 18.
+Context. By the Q4 rule the platform gives primitives, not policy. The decisions so far already give: a limited member who may ask but not approve or spend (round one Q2), a parent's read edge into a child's audience under a recorded rule (Q3), law-marked rules that stay on with the check off (round one Q4), and leases with a lifetime (amendment 6). Consent ages and what changes at majority differ by jurisdiction (13 in the US for online services, 13 to 16 under GDPR, 18 for majority in most places).
+
+The primitives children add:
+- An attribute on an account recording a date such as majority, with its source: the identity provider where it carries one (Apple and Google family accounts), otherwise the statement of the person who set it, recorded as theirs.
+- Rules and read edges that end or begin on a date, which leases already give.
 
 Options.
-- A. Age as a recorded fact, from the identity provider where it has one (Apple and Google family accounts carry it), otherwise from the parents' statement, recorded as theirs. Protections follow age bands the platform sets per jurisdiction and marks like law. At majority the platform ends the parents' read edge into the child's private audience, tells the person, and offers them membership or leaving with their audience (Q4). Parents cannot extend it.
-- B. No age. A child is a limited member, and parents manage everything by hand. Simplest. Nothing changes at 18 unless a parent remembers, and the platform cannot mark any protection as law.
-- C. Children only through a provider's family account. Fiber inherits Apple's or Google's controls. Consistent with premise 4. Households across providers, or without one, have no children at all.
+- A. Primitives only. The platform sets no child protection itself. A household template, the default when a household is set up, sets the protections (no spending, no outside contact without a parent's grant, no ask answered on the child's behalf by a run), marks them like law, and ends the parents' read edge at majority. A jurisdiction's rules ship as templates too.
+- B. Primitives plus a fixed floor. The platform itself enforces a few protections for any account marked a minor, whatever the template: no spending, no outside contact without a parent's grant. Nothing a household does removes them. Safer if a template is missing or edited; it puts one jurisdiction's idea of childhood in the platform, and a 17-year-old with a summer job cannot be paid through it.
+- C. Children through a provider's family account only. Fiber inherits Apple's or Google's controls. Consistent with premise 4; households across providers, or with none, have no children.
 
-Recommendation: A. Premise 4 still holds: the provider supplies the age where it has it, and Fiber records who said so where it does not. What parents already read stays read; new reads stop at majority. The platform's own marks are few: no spending, no card answered on the child's behalf by a run, no outside contact (Q6 of round one) without a parent's grant. Everything else is the household's rule.
+Recommendation: A. It is the Q4 rule applied, and the template being the household default means a family that never opens settings still has the protections. A law-marked rule can be removed only by the owner's separate recorded act (amendment 5), so a protection is never lost by accident.
 
-What breaks it: jurisdictions. Consent ages differ (13 in the US for online services, 13 to 16 under GDPR by country, 18 for majority in most places), and a family may cross a border. A sets bands per jurisdiction and takes the deployment's declared one; a family living across two needs the stricter, and that is a later round.
+What breaks it: a household that edits the template and removes a protection. That is the owner's recorded act and visible to the other adult (D5). Whether a child's protections may be removed at all is a jurisdiction's question, which its template answers.
 
 ## Later rounds
 
