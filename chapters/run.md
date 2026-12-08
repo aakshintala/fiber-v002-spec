@@ -21,4 +21,141 @@ Decide which of these are the core, what's missing, and what leaves the core for
 
 ## Decisions
 
-None yet.
+What an app hands a run, the run profile filled by the platform, is decided in `app.md`, decision 8, with pressure-test amendments 6 and 8. The decisions below are the runtime's side: what the runtime does with that record, and what it owes the caller that started the run.
+
+### 1. A run is its start record and its log, not a process
+
+A run is one agent session: the model loop, its tools, the permission check and the reviewer, writing one log. It is defined by two things, its start record and its log. A process is only where it happens to be executing. A run that has nothing to do (waiting on an ask, a lease or a schedule) may exit, and it resumes from its log, on the same machine or another that holds the log and the record.
+
+The caller asks for a run and gets a run id at once, before any process starts, as Fiber's hub does today (`docs/invocation.md`, "The hub"). Everything the caller does afterwards goes through that id: steer, read the log, stop, and get the result.
+
+Rejected: a run as a live process, with memory snapshots as its state. It resumes faster, but a snapshot ties a run to one machine and one runtime version, and a run that lives for days must survive both changing.
+
+### 2. The runtime checks the start record before it starts
+
+The start record (`app.md`, decision 8) is the first entry in the log, written whole and never edited. Before the first model call, the runtime checks it, and refuses to start a run whose record it can't honour, with a reason the caller can read:
+- a record version it doesn't support (protocol, aakshintala/fiber#5745);
+- a tool, package, model or provider it doesn't have;
+- a resolved model whose provider the record's data policy doesn't allow (`app.md`, amendment 7);
+- a credential handle it can't reach;
+- a principal or audience missing. Every run has both, including a solo coding session: there the principal and the audience are the one person.
+
+The runtime never fills a gap with a default of its own. A record that omits the reviewer setting is refused, not run with the reviewer on or off.
+
+Rejected: the runtime starts what it can and reports what it skipped. Friendlier for a hand-written record, but a run with fewer rules than its caller meant is the failure this check exists to prevent.
+
+### 3. Lifecycle: five states and a reason
+
+A run is in one of five states, and the caller can read the state and the reason at any time:
+- starting: the record is being checked, and the workspace set up;
+- running: the model loop is working;
+- waiting: blocked on an ask, a lease, a tool or a schedule, and named in the state. A waiting run may exit and resume (decision 1);
+- ended: done, stopped by the caller, failed, out of progress, or replaced (`app.md`, amendment 8). The reason is one of those words plus a sentence;
+- lost: the runtime can't find its process and hasn't recorded an end. A supervisor marks it lost and either resumes it from the log or ends it as failed. Lost is never silent.
+
+Ending is always recorded in the log by the runtime itself, with the result and the usage, as `docs/events.md` records cost at exit today.
+
+Rejected: success and failure as exit codes only. A caller supervising a run for days needs to know a run is waiting on a person, not stuck.
+
+### 4. Progress, and the no-progress limit
+
+The profile sets a no-progress limit. A run makes progress when a model turn finishes with a tool call that runs, or with a final message. Time in the waiting state doesn't count against the limit: a run waiting three days on a parent's answer is not stuck. When the limit passes with no progress, the runtime ends the run as out of progress and records the last turns as the reason.
+
+Repetition counts as no progress. The same tool call with the same arguments returning the same result, three times in a row, is not progress, and the limit keeps counting.
+
+Rejected: a wall-clock limit on the whole run. It ends a role that legitimately lives for weeks, and it never catches a run spinning fast.
+
+### 5. The permission check: one order, every decision logged
+
+Every tool call passes the same steps, in order, and the first that decides wins:
+1. Local rules (`app.md`, amendment 6). A rule that forbids the call blocks it. Law-marked rules (amendment 5) always apply, even with the check off.
+2. Grants. A grant may be scoped by arguments: a tool plus conditions on its arguments ("send, to this thread only", "pay, this payee, up to this amount"). A call inside a grant whose lease is live is allowed. A call inside an expired or spent lease becomes an ask.
+3. The reviewer, if the record turns it on, with the policy and model kind the record names.
+4. An ask to a person, through the platform.
+
+The log records each decision with what decided it: the rule, the grant and its lease, the reviewer and its stage, or the answer and its provenance (decision 6). Fiber logs this today as `permission_resolved` with `decided_by`. The shape stays, and grows the new deciders.
+
+A deployment that turns the check off skips steps 2 to 4 and keeps law-marked rules (amendment 5). The record says so, and so does every decision in the log.
+
+Rejected: the reviewer before grants. A grant is the person's own yes given in advance, and asking a model to second-guess it adds cost and false blocks for nothing.
+
+### 6. Asks, and the answer's provenance
+
+When the check reaches an ask, the runtime writes an ask event and the run waits. The platform routes the ask: to whom, in whose inbox, and how many answers it needs (`app.md`, amendment 6). The runtime gets back one answer per approver, each with:
+- the account that answered;
+- the channel: typed, tapped or spoken, and on which device;
+- when;
+- the verdict: yes, no, or yes with edited arguments.
+
+Rules about how an answer came ("a spoken yes counts only below an amount") are local rules, judged by the runtime on this provenance. A person's edit replaces the call's arguments, and the edited call goes through steps 1 and 2 again (a person can't edit a call past a law-marked rule), but not through the reviewer: the person has seen it. The log keeps both versions and the account that edited them.
+
+An ask may carry an expiry the profile sets. An expired ask is a no, recorded as expired, not as a person's refusal.
+
+Rejected: answers as plain yes or no, with who answered left to the platform. The run's log is the audit record, and "who approved this payment" must be answerable from it alone.
+
+### 7. The log: complete, append-only, content by reference
+
+The log records every event of the run in order: the start record, model turns, tool calls and results, decisions, asks and answers, leases and shares as they arrive, steering, compaction and the end. Nothing in the run happens without an event.
+
+Personal content is held by reference (`app.md`, amendment 7). Message text, tool results and attachments go to a content store, stamped with the run's audience. The log holds a reference and a hash. Erasing a person's data replaces the content with a tombstone, and the log's facts (who did what, when, under which decision) stay. A local Fiber keeps the content store beside the log, so a single-user session behaves as it does today.
+
+Compaction never edits the log. It writes a compaction event, and the model's context is rebuilt from it. The log is still whole.
+
+Rejected: content inline in the log, as Fiber writes it today. It's simpler, but then erasure means rewriting an audit record, and a log can't be kept longer than the content it holds.
+
+### 8. Memory: stamped at write, filtered at read
+
+Every memory item carries the audience of the run that wrote it, stamped at write and never edited (`people.md`, Q3).
+
+The record carries the run's read set, resolved by the platform at start: the audiences whose items this run may read. That means every audience the principal may read that includes the run's audience, plus those readable by it under a recorded rule, such as a parent reading a child's audience, for the parent's own runs. The runtime needs no audience graph of its own. Because the record is fixed, a change in who may read what ends the run (`app.md`, amendment 8).
+
+The runtime filters at the read, in the memory and tool layer, before anything reaches the model. A release from a narrower audience arrives as a share event (item, target audience, who said yes, when). From then on the item is readable through that share, and revoking the share removes it. Content already shown to the model before a revoke stays in that run's history. That's a known limit: the share's next read fails, and the log shows when it was revoked.
+
+Rejected: one memory store per audience, as ADR 0012's gap list first proposed. It's simple, but a principal's own run couldn't read their private notes and the shared notes together, and the read-by-rule edge has no home.
+
+### 9. Credentials never enter the run
+
+The record names credential handles, not secrets. For each action, the profile chooses between the principal's delegated credential and the deployment's bot identity (`app.md`, amendment 4). When a call passes the check, the runtime asks the platform's broker for a short-lived credential for that call alone, and injects it into the tool's execution outside the model's context. It never appears in the log or the content store. A tool the model writes or runs can't read the credential of another call.
+
+The workspace is set up before the run starts, by a step with wider rights than the run has: cloning, fetching packages and mounting stores. That step is logged, and its rights end before the first model call.
+
+Rejected: credentials in the run's environment, as a local Fiber has them today. It's simple and works offline, but any tool call can read them, and a steered model can send them anywhere the network allows.
+
+### 10. Isolation is the runtime's, its shape is machines'
+
+Each run's tool execution is isolated from every other run's, and from the platform. Today that is Landlock and seccomp on Linux and the Seatbelt sandbox on macOS. A microVM per run follows (`premises.md`, the microVM decision). Which isolation a run gets, and on what machine, is a field of the record that the runtime enforces and refuses to start without. The choices and their costs are the machines chapter's (aakshintala/fiber#5744).
+
+### 11. What leaves the core for the coding package
+
+The runtime keeps:
+- the model loop and providers;
+- the tool interface and extension hooks;
+- the permission check and the reviewer's mechanism (stages, chains, compaction, verdicts);
+- asks, the log, the content store, memory, compaction, sleep and resume, credential injection and isolation.
+
+The coding package takes:
+- the built-in coding tools (edit, shell, search and the rest);
+- the coding system prompt;
+- the reviewer's coding policy: its list of harms and its examples are about workspaces, branches and pushes.
+
+A package supplies a reviewer policy the same way it supplies a system prompt, and the record names which one a run uses. An app with no package of its own can still turn the reviewer on, with the platform's general policy.
+
+This is staged. First a record selects among what exists, and the coding package is the default. Later the coding parts move behind a package key. v0.0.1's behaviour doesn't change (premise 7).
+
+Rejected: the reviewer as part of the coding package. Every app with actions that matter wants a second look before an action, and the mechanism (stages, a cached chain, an ask on doubt) is the same for all of them. Only the policy differs.
+
+### What ADR 0012's gap list became
+
+| Gap | Where it is answered |
+|---|---|
+| Rules set at start, including the reviewer | `app.md` D8; here, decisions 2 and 5 |
+| Picked tools and standing prompt | `app.md` D8; here, decision 11 |
+| A versioned protocol | Record version, decision 2; the promise is aakshintala/fiber#5745 |
+| Long-running steered sessions | Decisions 1, 3 and 7 |
+| A no-progress limit | Decision 4 |
+| Grants scoped by arguments | Decision 5 |
+| An answer with edited arguments | Decision 6 |
+| An answer records who gave it | Decision 6 |
+| Memory scoped by audience | Decision 8, replacing the gap list's one store per audience |
+
+Owed elsewhere: the protocol's version promise (aakshintala/fiber#5745); isolation choices and where runs execute (aakshintala/fiber#5744); how many runs a machine holds, and how a supervisor finds lost ones (aakshintala/fiber#5746); how a model kind resolves and what non-chat output looks like in the log (aakshintala/fiber#5749); the credential broker's own design (platform, with people, aakshintala/fiber#5739).
