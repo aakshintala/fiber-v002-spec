@@ -156,6 +156,8 @@ Recommendation: A. A household and a team both expect to see where a decision st
 
 What breaks it: one approver who never answers. "Both" with B away for two weeks means the roofer is not paid. A rule may name a fallback after a time ("both, or A alone after 3 days"); that fallback is a loosening and needs B's agreement when the rule is set (Q4 of round one).
 
+Decided. A, without the sealed option. An ask needing several answers shows in each approver's inbox with the answers so far. The rule decides the end: either needs one yes, both needs every yes, and any no ends a both ask. An edit voids answers given to the old version and asks the others again with the edit shown, since an answer approves the exact arguments it saw (run.md D6). An expired ask is recorded as expired for each approver who did not answer. A fallback ("both, or A alone after 3 days") is a loosening, agreed by B when the rule is set (round one Q4). Rejected: B, sealed answers, because sealed judgements (hiring panels, board votes, blind review) are app content collected through the notification service, not approvals of an act; C, passing the ask along, which orders two equals.
+
 ### Q3. Notifications and quiet hours
 
 Context. Premise 6 lets a person keep work out of the evening. Notifications are the other half: which items wake a phone, when, and on which channel. A payment card at 2am, a bin day reminder, a security alert, a voice assistant in the car reading a card aloud. Channel rules belong to #5741; this question is who sets what.
