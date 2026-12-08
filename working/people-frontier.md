@@ -235,8 +235,7 @@ The platform provides primitives and encodes no policy. These few hold below any
 
 - Installing or upgrading an app never loosens a rule already in force (app.md decision 4, amendment 4's diff-asks). An upgrade that asks for more asks a person; one that changes nothing or tightens goes through silently. If this were policy, an app's author would choose its own limits, and one app's update could weaken the protections another app set up (round two Q6).
 
-Pending confirmation:
-- The law mark: law-marked rules stay on when the check is off, and "removing the mark is a separate act by the deployment's owner" (amendment 5). Every protection an app marks like law rests on it.
+- The law mark: a law-marked rule stays on when the check is off and through any bulk loosening, and removing the mark is always a separate recorded act, visible to the people it affects (amendment 5). Who may remove it is named on the rule, as for any rule's approvers, defaulting to the owner (round one Q4 as revised). Every protection an app marks like law rests on it.
 
 ## Later rounds
 
