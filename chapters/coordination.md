@@ -96,3 +96,24 @@ When work involves an outsider, the agent opens two threads together, joined by 
 An agent drafting a reply in the outsider's thread may read the internal one. Anything it carries across is a widening, so it needs a release by the person whose content it is (`people.md`, framework guarantees). An app may show both threads side by side, so the realtor still has one screen per lead.
 
 Rejected: a per-post audience inside one thread, as Front's and Zendesk's internal notes do. Everything stays in one place, but every post carries a visibility, and one wrong choice sends an internal note to the outsider.
+
+### 6. A decision is a record
+
+Fiber keeps decisions as records. A record holds:
+- what was decided;
+- why;
+- the option rejected;
+- who decided;
+- who ratified it;
+- what it supersedes.
+
+A run cites the decisions it relied on. Which decisions are relevant to a piece of work is the model's judgement. Whether a decision needs ratifying is a rule with approvers (run.md D5), and the approvers may include a role. In a household the record is one line, written by the assistant and approved by a person, as the agreement in decision 4 is. Yard's rulings and an engineering team's architecture decision records are this record.
+
+Rejected: decisions as ordinary posts, found by search. This adds no primitive, but leaves no checkable answer to "is this still in force?" or "who agreed?", and superseding a decision becomes guesswork.
+
+### 7. The rest of the starting set
+
+- **Post-only-if-unchanged.** A post or an act is refused if the thread or piece of work it depends on changed since the agent last read it. This is a correctness rule and is general.
+- **Cards are the platform's asks** (`people.md`, round two Q1). Coordination adds no other kind.
+- **Schedules and date wakes** are decision 1's schedule trigger.
+- **Conflicting mandates** (premise 4). When two mandates disagree about one act, the act is held and both mandates' owners are asked. This follows from the fail-closed guarantee. A deployment may set an order between mandates ("the security freeze wins over merges"). That order is a rule with approvers, so it cannot be loosened silently.
