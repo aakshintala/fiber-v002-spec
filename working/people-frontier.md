@@ -249,7 +249,7 @@ Deferred with hosting other authors' apps (app.md decision 9): host floors, whic
 | Order, grouping and the combined view across deployments, labelled by origin | Q1 (where the merge happens), D3 |
 | What a sender sees: delivered, read, answered; and whether that is itself visible to the audience | Q3 |
 | A guest's stay ending: links revoked, memory of the stay, what the guest may keep | Q3, Q6 |
-| Who may grant a share across deployments, what it carries, and how it is revoked | Q1, Q3; the two-owners mechanism (#5740, #5745) |
+| Who may grant a share across deployments, what it carries, and how it is revoked | Settled by coordination decision 8 |
 | Access to shared stores (people, calendar, files, media) by app and by audience; merging A's Google and B's iCloud contacts | Q3, D7; then #5742 |
 | Who installs, upgrades and removes an app | Q2 |
 | Who approves an agent-built connector's manifest (amendment 1): the owner, the helper, or a check | Q2, Q4 |
