@@ -86,3 +86,13 @@ A vague request gets at most a couple of questions. If the agent cannot write at
 Rejected:
 - Learning from corrections alone, with nothing agreed up front. This is how a new employee learns, but the early mistakes land on real bills, and the agent's idea of done is never written where the person can read or change it.
 - Jobs that apps ship with done already defined. This fails on the first job the app's developer did not foresee, and a general model writing the agreement should do better than a fixed list of jobs.
+
+### 5. A thread's members are its audience
+
+Everyone in a thread sees everything posted in it. A thread's members, people, agents and contacts, are its audience (`people.md`, premise 3), and a post has no audience of its own. A remark that some members must not see goes in a separate thread with a narrower audience.
+
+When work involves an outsider, the agent opens two threads together, joined by the piece of work: one the outsider is in, and an internal one without them. The realtor's notes on a lead go in the internal thread, and the read rule keeps them from the lead. No per-post setting exists to get wrong.
+
+An agent drafting a reply in the outsider's thread may read the internal one. Anything it carries across is a widening, so it needs a release by the person whose content it is (`people.md`, framework guarantees). An app may show both threads side by side, so the realtor still has one screen per lead.
+
+Rejected: a per-post audience inside one thread, as Front's and Zendesk's internal notes do. Everything stays in one place, but every post carries a visibility, and one wrong choice sends an internal note to the outsider.
