@@ -41,3 +41,25 @@ Context crosses deployments only through a share a person makes, narrow and name
 Rejected: an app per deployment (the boundary is who is in it, not the feature set), and one deployment for all of a person's apps (his wife would sit in his business's store, and a brokerage could not own its part).
 
 Owed: compliance. A business deployment shown on a personal phone beside a household's will need policy over how the client holds its data: remote wipe of its part, no copying across, retention, and the right to refuse the combined view. Mobile work profiles and managed-app policies are the model. Not specified for v0.0.2; it is a gate before any business use (reach, people, packaging).
+
+### 4. An app adds; it never replaces the platform
+
+An app adds kinds of work, roles, connectors, rules, screens and settings. Installing or upgrading an app never loosens a rule that is already in force. Replacing a part of the platform (how approvals work, how cards render) is a platform extension, installed by the deployment's owner, not an app.
+
+This is about the platform Fiber becomes, not today's Fiber: today's extensions replace built-in tools by name, and that stays true for the packages a run is built from.
+
+Pressure points: two apps in one deployment that both want to handle the same incoming message (which app's role files it) need a routing choice owned by the deployment; an app whose screen the catalogue cannot draw uses the sandboxed escape hatch (decision 1, reach).
+
+Rejected: apps may replace platform parts as Fiber extensions do. Most flexible, but installing an app could then weaken approvals, and two apps replacing the same part conflict.
+
+### 5. Rules: the app ships them, people tune them both ways
+
+An app ships its rules with defaults. A rule may be about an action (paying above the amount needs an adult), content (no legal advice, fair-housing wording, checked on the send action by a model before a reply leaves), spend (a cap per stranger, per episode) or how an answer came (a spoken yes counts only below an amount). One rule language sits underneath, so a deployment can add rules across apps ("never more than $500 a week in total").
+
+People tune rules in either direction. A person may make a standing yes for what keeps asking them ("always pay the electricity bill"), tighten a rule, or add one. A deployment may run with the check off (decision 1). What a person may loosen is bounded by whose approval the rule asks for: a rule that needs both adults needs both to loosen it. Every loosening is recorded and visible to the people it affects. An app never loosens a rule by being installed or upgraded (decision 4).
+
+A content check by a model is sometimes wrong. For the strictest content rules the default is that a failed or uncertain check holds the reply for a person; it is never sent.
+
+Rejected: the deployment owns every rule and apps only declare actions. One place for an organisation's rules and no upgrade can change them, but a family would install every app with no protection until someone wrote rules.
+
+Owed: who may loosen which rule (people, aakshintala/fiber#5739); rules that need history, such as "25% above usual" (coordination, aakshintala/fiber#5740); where the check runs, in the runtime or the layer above it (run, aakshintala/fiber#5737, surveyor).
