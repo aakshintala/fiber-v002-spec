@@ -81,3 +81,17 @@ A business with a system of record (a CRM, a listing database, a drive) need not
 Rejected: each app owns its data and syncs entirely. Cleaner app boundaries, but two apps in one household sync the same contacts twice, the copies drift under two policies, and compliance controls hold only where each app follows them.
 
 Owed: whether a source is a connector or its own kind of part (packaging); the shared stores' access model (people); large media (model kinds, aakshintala/fiber#5749).
+
+### 8. What an app hands a run: a profile per role, filled by the platform
+
+The app declares a run profile per role: tools, instructions, reviewer on or off, a no-progress limit, and a model kind ("a speech-to-text model") rather than a model name. At start the platform adds what only it knows: on-behalf-of (one person, whose authority, grants and budget the run spends, and who answers its asks), audience (a set: who may see its output, and its memory scope), standing grants, and the budget as a lease the runtime spends locally and asks to renew; running out holds the run, it does not fail it.
+
+The runtime gets one start record with the full resolved contents, fixed for the run's life. It names the profile and its version as provenance, and both the model kind and the model it resolved to, so a run resumes after an app upgrade and "which model ran" is answerable from the log. Rule changes during a run, such as a new standing grant, arrive as logged events that apply from the next call.
+
+Per-run precision comes from people's answers: a yes scoped to one bill and one amount becomes a grant scoped by arguments, not app code.
+
+Tools are stripped by audience by a platform rule ("no payment tools when a child is in the audience"), which holds whatever an app declares. Apps may narrow further.
+
+Rejected: app code builds the start record per run. Most precise, but code decides permissions, and an app bug widens a run, against decision 4.
+
+The runtime's side of this record (lifecycle, log, isolation, credentials) is surveyor's, in the run chapter (aakshintala/fiber#5737).
