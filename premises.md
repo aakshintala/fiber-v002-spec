@@ -12,6 +12,13 @@ Copied from the Fiber map, #5736, when this repository started. Kept here from n
 5. **The primitives are designed so they can reach an organisation** (thousands of people and agents, teams, tenancy), and built and proven at family and factory size.
 6. **Fiber sends nothing anywhere the person didn't configure** (ADR 0010). An organisation's observability is an extension it installs. The runtime runs on machines you own, on a host you pick, or as a hosted service, and none of these is required.
 7. **v0.0.1 ships first, unchanged.**
+8. **Fiber is a framework, tested against four real apps:**
+   - Yard;
+   - a personal assistant for a household of two adults;
+   - a business assistant for a non-technical solo realtor, whose leads and clients have no account;
+   - use at work.
+
+   A decision none of the four needs is deferred. If the four apps can be built on Fiber, the framework is general. Children are not among the four. Where a decision yields a primitive children need, the primitive stays, and work specific to children is sequenced after the four. Hosting other authors' apps is deferred (app.md decision 9).
 
 ## Notes
 ## Decisions so far
@@ -20,7 +27,6 @@ Copied from the Fiber map, #5736, when this repository started. Kept here from n
 - [What Google's ax and agent-substrate do, and what Fiber should take from them](https://github.com/aakshintala/fiber/issues/5747): neither has a model loop; Fiber is that part. Take: a cheap always-on presence with runs that exit when idle and resume from the log, credentials injected outside the run, one start record fixed when the run begins, workspace setup with wider rights than the run, a scope key everywhere, and a protocol versioned now but promised late. Leave: Kubernetes as the floor, memory snapshots as state, an OCI image as the app package.
 - [microVM options for isolating a run on macOS and Linux](https://github.com/aakshintala/fiber/issues/5743): libkrun is the lead (one code path on macOS HVF and Linux KVM, virtio-fs, a Rust crate). Virtualization.framework is the Mac fallback, and Cloud Hypervisor or Firecracker the Linux alternatives. Every figure is vendor-claimed, and cloud hosts need `/dev/kvm` (nested virtualisation is limited).
 
-## Not yet specified
 ## Not yet specified
 
 - How coordination moves from yard into Fiber: which parts move as they are and which are rewritten. This waits on the coordination primitives and on yard settling.
