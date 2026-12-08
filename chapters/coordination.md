@@ -146,7 +146,9 @@ Rejected: one form for all cross-owner work. Messages alone leave out the shared
 
 ### 9. How coordination gets into Fiber: proven in Yard, then lifted or rebuilt
 
-Yard proves the decisions where its coordination differs from this chapter before Fiber depends on them (premise 2): pipelines as data (decision 3, already decided for Yard but not yet done), the trigger kinds (decision 1), and ownership by a team (decision 2). Yard's `yardd` already does most of the rest.
+Yard proves the decisions where its coordination differs from this chapter before Fiber depends on them (premise 2). Pipelines as data (decision 3) is already designed for Yard (`pipeline.md`) and is built in its normal order, ahead of nothing. Yard already has all five triggers of decision 1: its commitments wake a role on a schedule, a ticket event or a post kind, an answer restarts a parked lane, and an issue filed on GitHub is an arrival on a channel. Yard's `yardd` already does most of the rest.
+
+Ownership by a team (decision 2) has nothing in Yard to prove it today: every park has one taker and every lane one ticket. Whether the team app is Yard grown for a team at work, or a separate app on Fiber, is open. It is decided when the team app starts.
 
 Whether Fiber then takes `yardd`'s code or rebuilds from this chapter is decided when coordination moves into Fiber, module by module. The test is Fiber's own requirements: efficiency, binary size and resource use. Code that meets them moves, adapted where the chapter differs. Code that does not is rebuilt. Either way, `yardd` is the reference for behaviour, and its tests are where Fiber's parity tests start.
 
