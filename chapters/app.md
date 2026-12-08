@@ -63,3 +63,21 @@ A content check by a model is sometimes wrong. For the strictest content rules t
 Rejected: the deployment owns every rule and apps only declare actions. One place for an organisation's rules and no upgrade can change them, but a family would install every app with no protection until someone wrote rules.
 
 Owed: who may loosen which rule (people, aakshintala/fiber#5739); rules that need history, such as "25% above usual" (coordination, aakshintala/fiber#5740); where the check runs, in the runtime or the layer above it (run, aakshintala/fiber#5737, surveyor).
+
+### 6. Three layers: runtime, platform, apps
+
+Fiber is three layers. The runtime runs one agent: a run, its log, its tools, sleep and resume, and the services around the model loop. The platform is everything above it: the board, people, the inbox, rules, settings, data, and hosting apps' code. Apps sit on top and only add (decision 4). "Fiber" means all three; write "platform layer" where "the platform" could be read as the whole product.
+
+Rules flow as a control plane to a data plane: the platform decides rules, budgets and on-behalf-of, fixes them in the start record, and the runtime enforces them locally at each tool call, holding while the platform is down. "Control plane" and "data plane" describe that flow; they are not names for the layers, because the platform also holds data and hosts code.
+
+Rejected names: "engine" for the runtime (the model loop is one part of it, among the services around it); "team" (not descriptive of the layer); "coordination" (the board and cards are one part of the platform, and remain the coordination chapter's subject); "control plane" (the platform holds data); "OS" (overclaims, and "agent OS" is a crowded label); "host" (means a machine); "core" (reads as the innermost layer); "workspace" (closer to a deployment than a layer); "hub" (Fiber's ADR 0009 uses it).
+
+### 7. Data: the phone model
+
+An app declares its records and its sources, the long-running syncs that keep a cursor and resolve conflicts. The platform stores the data. Shared stores (people, calendar, files, media) belong to the platform, and an app asks for access, as a phone's apps ask for Contacts and Photos. Data policy (retention, sensitivity, where data may go) works like rules: the app ships defaults, the deployment tightens them, and the platform enforces them, so the policy holds against an app that gets it wrong.
+
+A business with a system of record (a CRM, a listing database, a drive) need not copy it in: an app's source may read through, and the platform's policy decides what may be cached.
+
+Rejected: each app owns its data and syncs entirely. Cleaner app boundaries, but two apps in one household sync the same contacts twice, the copies drift under two policies, and compliance controls hold only where each app follows them.
+
+Owed: whether a source is a connector or its own kind of part (packaging); the shared stores' access model (people); large media (model kinds, aakshintala/fiber#5749).
