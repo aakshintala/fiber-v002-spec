@@ -12,17 +12,17 @@ Fiber ticket: aakshintala/fiber#5738. Written by design.
 
 An app is a package: its kinds of work, permission rules, role charters, screen layouts and settings, plus connectors as code the platform starts, supervises and restarts. An app owns no server and calls no platform API from outside.
 
-Why: every act passes a run's permission check. That is a platform guarantee, built in, not a convention an app may skip. A deployment may turn the check off; that is a deployment choice, not an app's. And the people these apps serve (a family, a solo realtor) can host one thing, not one per app.
+Why: every act passes a run's permission check. That is a platform guarantee, built in, not a convention an app may skip. Turning the check off is loosening rules, each by its own approvers, or a standing grant over one person or audience (`people.md`, round one Q4); it is never an app's choice. And the people these apps serve (a family, a solo realtor) can host one thing, not one per app.
 
 Each connector runs as its own supervised process, sandboxed when an agent wrote it, so a crashing or bad connector hurts only itself. Heavy work (video rendering) is a model or service a connector calls.
 
 Rejected: an app as an outside program that receives events and calls the platform with a token, as Slack and Shopify apps do. Any language, any host, and crash isolation, but its acts outside a run escape the permission check, and each app needs hosting.
 
-Owed elsewhere: a public ingress for inbound events and strangers (machines, aakshintala/fiber#5744); how far an app's screens go beyond what the client draws (reach, aakshintala/fiber#5741); who may turn the check off, and for what (people, aakshintala/fiber#5739).
+Owed elsewhere: a public ingress for inbound events and strangers (machines, aakshintala/fiber#5744); how far an app's screens go beyond what the client draws (reach, aakshintala/fiber#5741); who may loosen which rule (people, aakshintala/fiber#5739, round one Q4).
 
 ### 2. Settings are an app's sixth part
 
-An app is kinds of work, connectors, roles, permission rules, screens and settings. The app declares each setting with a default and a scope: the deployment, an audience, or a person. People change the values; they never change the app's rules. A rule may read a setting ("payments above the amount need an adult"), and a rule need not have one (fair-housing wording is simply on).
+An app is kinds of work, connectors, roles, permission rules, screens and settings. The app declares each setting with a default and a scope: everyone the app serves (the deployment), a group of them (an audience), or one person. People change the values; they never change the app's rules. A rule may read a setting ("payments above the amount need an adult"), and a rule need not have one (fair-housing wording is simply on).
 
 Settings are held by the platform that hosts the app, because the app has no server of its own (decision 1). The run runtime does not know about settings; a run sees only what its start record and tools give it.
 
@@ -34,7 +34,7 @@ Rejected: a setting as a parameter of a permission rule. It keeps four parts and
 
 A deployment is a group of people and the data they share: a household, a business. It runs several apps when the same people use them. When the people differ, the deployment differs: a realtor's business (him, co-workers, strangers, perhaps owned by a brokerage) and his household (him, his wife, later children) are two deployments.
 
-A person may belong to several deployments. The client signs in to each and may show them together, one inbox labelled by where each item came from; the data stays apart.
+A person may belong to several deployments. Most never see the word: they see their apps and, at work, a work app or work profile. Each deployment keeps its own inbox, and the person's client may show them together, labelled by where each item came from, unless a deployment requires its own managed client (`people.md`, premise 6); the data stays apart.
 
 Context crosses deployments only through a share a person makes, narrow and named: his business deployment shares his calendar's busy times with his household, and nothing else. A share uses the same mechanism as two owners' deployments dealing with each other (`working/two-owners.md`), so that mechanism is a dependency of this chapter as well as coordination's. An agent that finds a gap asks for the share; the person's yes creates it.
 
@@ -56,7 +56,7 @@ Rejected: apps may replace platform parts as Fiber extensions do. Most flexible,
 
 An app ships its rules with defaults. A rule may be about an action (paying above the amount needs an adult), content (no legal advice, fair-housing wording, checked on the send action by a model before a reply leaves), spend (a cap per stranger, per episode) or how an answer came (a spoken yes counts only below an amount). One rule language sits underneath, so a deployment can add rules across apps ("never more than $500 a week in total").
 
-People tune rules in either direction. A person may make a standing yes for what keeps asking them ("always pay the electricity bill"), tighten a rule, or add one. A deployment may run with the check off (decision 1). What a person may loosen is bounded by whose approval the rule asks for: a rule that needs both adults needs both to loosen it. Every loosening is recorded and visible to the people it affects. An app never loosens a rule by being installed or upgraded (decision 4).
+People tune rules in either direction. A person may make a standing yes for what keeps asking them ("always pay the electricity bill"), tighten a rule, or add one. Turning the check off is loosening every rule at once, each by its own approvers, or a standing grant over one person or audience (`people.md`, round one Q4). What a person may loosen is bounded by whose approval the rule asks for: a rule that needs both adults needs both to loosen it. Every loosening is recorded and visible to the people it affects. An app never loosens a rule by being installed or upgraded (decision 4).
 
 A content check by a model is sometimes wrong. For the strictest content rules the default is that a failed or uncertain check holds the reply for a person; it is never sent.
 
@@ -98,7 +98,7 @@ The runtime gets one start record with the full resolved contents, fixed for the
 
 Per-run precision comes from people's answers: a yes scoped to one bill and one amount becomes a grant scoped by arguments, not app code.
 
-Tools are stripped by audience by a platform rule ("no payment tools when a child is in the audience"), which holds whatever an app declares. Apps may narrow further.
+A rule may strip tools by who is in the audience. The platform sets no such rule itself: an app that serves children ships its own ("no payment tools when a child is in the audience"), and Fiber's developer examples show one (`people.md`, round two Q6). A law-marked rule of this kind holds whatever another app declares, because installing never loosens a rule in force (decision 4) and only the owner's recorded act removes a law mark (amendment 5). Apps may narrow further.
 
 Rejected: app code builds the start record per run. Most precise, but code decides permissions, and an app bug widens a run, against decision 4.
 
@@ -110,7 +110,7 @@ Decisions 1 to 8 were tested against an autonomous factory, a hosted service, up
 
 1. Connectors (decision 1). Every connector is sandboxed, not only agent-written ones. It reaches only the network hosts it declares, gets a credential per checked call rather than holding one, and serves one deployment. A person approves the manifest the sandbox enforces, not a description of it. Only a person's own request may start an agent-built connector, never an inbound message.
 2. Settings (decision 2). A setting a rule reads takes that rule's limits: moving it the loose way needs the rule's approvers, is logged as a loosening, and reaches running runs.
-3. Deployments (decision 3). A deployment is one owner, one data policy and one key set. People inside it are kept apart by audiences, as the family's child and guests are. An organisation may nest deployments that inherit its policy. The deployment's owner keeps its data when a member leaves; the member's shares into it end. The realtor's business and household are still two deployments: two owners, two policies.
+3. Deployments (decision 3). A deployment is one owner, one data policy and one key set. People inside it are kept apart by audiences, as the family's child and guests are. An organisation may nest deployments; whether a nested one inherits its parent's policy, members and provider is a setting on the nesting, on by default. What happens to each audience when a member leaves is the deployment's data policy, built from the platform's primitives (`people.md`, round two Q4): kept, given to the leaver as an export, deleted, or deleted after a purpose-scoped review. The member's shares into it end, and anyone may end their own membership. The realtor's business and household are still two deployments: two owners, two policies.
 4. Upgrades (decision 4). An upgrade is a diff. Any new or renamed tool, action or connector act asks a person before it may be used. A person's tightening binds to a stable action id; an upgrade that drops that id is held for the owner.
 5. Approvers (decision 5). A rule's approver may be a person, a check (CI is green) or another role's verdict under a named mandate. Asks under a mandate go to the mandate's named owner. Rules may be marked as law (fair housing). Turning the check off leaves law-marked rules on; removing the mark is a separate act by the deployment's owner, and recorded.
 6. Where rules are judged (decision 5; agreed with the run chapter). A rule is classed by the data it needs:
