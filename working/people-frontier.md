@@ -233,8 +233,9 @@ The platform provides primitives and encodes no policy. These few hold below any
 - An answer binds to what was seen: an edit voids answers given to the old version (round two Q2, from run.md D6). A yes to one payment must not approve another.
 - Anyone may end their own membership (round two Q4). Membership is a delegation, and its holder can always renounce it; what happens to the data is the policy's.
 
+- Installing or upgrading an app never loosens a rule already in force (app.md decision 4, amendment 4's diff-asks). An upgrade that asks for more asks a person; one that changes nothing or tightens goes through silently. If this were policy, an app's author would choose its own limits, and one app's update could weaken the protections another app set up (round two Q6).
+
 Pending confirmation:
-- Installing or upgrading an app never loosens a rule already in force (app.md decision 4, amendment 4's diff-asks). If this were policy, an app's author would choose its own limits.
 - The law mark: law-marked rules stay on when the check is off, and "removing the mark is a separate act by the deployment's owner" (amendment 5). Every protection an app marks like law rests on it.
 
 ## Later rounds
