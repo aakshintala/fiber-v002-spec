@@ -64,5 +64,5 @@ A change that adds a step or staff, or tightens a check, goes through on the rol
 For most people who use an app, pipelines are invisible. An agent sets them up and runs them on the person's behalf, and the person sees only what is being handled for them (decision 4).
 
 Rejected:
-- Pipelines are declared only in the app, so a role proposes a change as a new app version. This is the most auditable option, and is what Yard does today. But a role could then only ask for changes to a pipeline it runs, and adding a check in a household would need a software release.
+- Pipelines are declared only in the app, so a role proposes a change as a new app version. This is the most auditable option. But a role could then only ask for changes to a pipeline it runs, and adding a check in a household would need a software release. Yard's pipeline is still in its code today, but only because the move to data has been deferred. The decision to make it data is already taken.
 - The steps are declared in the app and only the staffing is data. This is safe, but adding a canary step or an extra check still needs a release.
