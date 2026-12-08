@@ -26,6 +26,8 @@ Flat statements this round rests on. Each says what changes if it is wrong.
 5. Most people a deployment deals with have no account in it. Leads, the plumber, the babysitter, the other side's agent, a lawyer emailing a draft, a podcast guest. They outnumber members in every paper app except the factory. If wrong, outsiders could be handled as an edge case after members, and Q6 moves to a later round.
 6. Holds, as revised: each deployment has its own inbox. The person's client may show them merged, or merged by schedule ("work stops at 6"), and a deployment may refuse to be merged and require its own managed client, as Android's work profile and iOS managed apps do. Where a work deployment allows it, the personal inbox may show a count of what is waiting at work without its content. The earlier premise, one inbox per person across every deployment, was dropped because it removes the line between work and home that a person needs to keep.
 
+   What the person sees. Most people never learn the word deployment. They install an app, and for a solo user or a household the deployment is simply that install. Where deployments differ, the person sees it as the phone shows it: a separate work app or work profile. The deployment is the boundary underneath; this chapter's decisions are stated in what the person sees (an app, a work profile, a person, an ask), with the deployment named only where it is the mechanism.
+
 Premise 3 holds after discussion. Named standings (owner, member, guest) are presets that set powers and audiences together, so the common case reads like Slack; the two stay separate underneath because the helper, an IT administrator and an outside auditor each need one without the other. Rejected: one role bundling both, as Slack, Google Workspace and Apple Family Sharing do.
 
 With premises 2 to 4 settled, Q1 and Q2 mostly follow: a member record per deployment, signing in through a provider or a passkey (B, one global Fiber account, is ruled out by premise 4); powers are grants traced to the owner, and standings are presets (Q2's A over C). Round one's open questions start at Q3.
@@ -126,7 +128,7 @@ Decided. A. An outsider is a contact, known by a channel address or a link the d
 
 ## Round two
 
-The inbox and the life of a membership. It rests on round one's decisions and premise 6 as revised: an inbox per deployment, merged by the client.
+The inbox and the life of a membership. It rests on round one's decisions and premise 6 as revised: an inbox per deployment, merged by the client, and seen by the person as their apps and, at work, a work profile.
 
 ### Q1. What kinds of item does an inbox hold, and how does each leave?
 
@@ -170,6 +172,8 @@ Options.
 Recommendation: A. The deployment's break-through class is a rule like any other: visible, recorded, and shown to the person before they join. A decide item that expires during quiet hours expires; it is not a reason to wake someone unless its urgency is in the break-through class. On a channel that cannot show a card (driving), a card is read aloud only where a rule allows a spoken answer for it (run.md D6); otherwise it waits.
 
 What breaks it: a parent's alert about a child (C asked to be picked up). That is a household's break-through class, which A allows. It breaks if the person may not turn it off for themselves at all, which A leaves to the deployment's rule.
+
+Decided, replacing the options above. A and C together, through the phone's own controls. The app declares each notification's urgency on the platform's fixed scale (on iOS: passive, active, time-sensitive, critical; on Android, channels and their importance), and Fiber passes it through without inventing a scale of its own. The person decides what reaches them with the phone's settings: per app, and Focus or Do Not Disturb. Fiber builds no quiet hours of its own. For the platform's own asks, Fiber sets the urgency from the ask: one about to expire is time-sensitive, the rest active. Breaking through quiet hours is the phone's mechanism: critical needs the platform vendor's approval, and time-sensitive is a per-app switch the person can turn off; a household's pickup alert is time-sensitive. Channels the phone does not cover (the desktop client, voice in the car, email or SMS fallback) honour the same urgency; which channel is used is reach's (#5741). A managed work app or work profile gets its own notification settings from the phone (premise 6). Rejected: B, the deployment sets, which puts an employer in charge of a person's evening and is a setting no one would find; per-deployment quiet hours in Fiber, which duplicate the phone's controls in a place most people never see.
 
 ### Q4. A member leaving
 
