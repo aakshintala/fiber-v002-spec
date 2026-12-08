@@ -40,7 +40,7 @@ The start record (`app.md`, decision 8) is the first entry in the log, written w
 - a credential handle it can't reach;
 - a principal or audience missing. Every run has both, including a solo coding session: there the principal and the audience are the one person.
 
-The runtime never fills a gap with a default of its own. A record that omits the reviewer setting is refused, not run with the reviewer on or off.
+The runtime never fills a gap with a default of its own. A record whose rules don't say whether the reviewer is on is refused, not run with the reviewer on or off (decision 11).
 
 Rejected: the runtime starts what it can and reports what it skipped. Friendlier for a hand-written record, but a run with fewer rules than its caller meant is the failure this check exists to prevent.
 
@@ -49,19 +49,32 @@ Rejected: the runtime starts what it can and reports what it skipped. Friendlier
 A run is in one of five states, and the caller can read the state and the reason at any time:
 - starting: the record is being checked, and the workspace set up;
 - running: the model loop is working;
-- waiting: blocked on an ask, a lease, a tool or a schedule, and named in the state. A waiting run may exit and resume (decision 1);
-- ended: done, stopped by the caller, failed, out of progress, or replaced (`app.md`, amendment 8). The reason is one of those words plus a sentence;
+- waiting: blocked on an ask, a lease, a tool or a schedule, and named in the state. A run its progress policy holds waits on an ask named "stuck" (decision 4). A waiting run may exit and resume (decision 1);
+- ended: done, stopped by the caller, failed, or replaced (`app.md`, amendment 8). The reason is one of those words plus a sentence;
 - lost: the runtime can't find its process and hasn't recorded an end. A supervisor marks it lost and either resumes it from the log or ends it as failed. Lost is never silent.
 
 Ending is always recorded in the log by the runtime itself, with the result and the usage, as `docs/events.md` records cost at exit today.
 
 Rejected: success and failure as exit codes only. A caller supervising a run for days needs to know a run is waiting on a person, not stuck.
 
-### 4. Progress, and the no-progress limit
+### 4. Progress: a replaceable policy that holds and asks
 
-The profile sets a no-progress limit. A run makes progress when a model turn finishes with a tool call that runs, or with a final message. Time in the waiting state doesn't count against the limit: a run waiting three days on a parent's answer is not stuck. When the limit passes with no progress, the runtime ends the run as out of progress and records the last turns as the reason.
+The budget lease is the only hard stop. Spend and held resources are physical, so the lease bounds them however good the model is. When it runs out, the run holds on the lease (`app.md`, decision 8, amendment 6), and only someone with the authority can renew it.
 
-Repetition counts as no progress. The same tool call with the same arguments returning the same result, as many times in a row as the profile sets (3 by default), is not progress, and the limit keeps counting. Waiting on purpose is different: a tool may declare a call as a poll (wait for CI, check an inbox), with its interval. Repeated calls to a declared poll put the run in the waiting state, named after what it polls, so they neither count as progress nor against the limit. Undeclared repetition still counts.
+Whether a run is stuck is a guess about how models fail, so it's a policy the profile names, not runtime semantics (premise 9). A progress policy can only hold the run: it never ends it. When it fires, the run waits on an ask named "stuck" to whoever the role reports to (`coordination.md`, decision 2), with the last turns as the reason. The answer resumes the run, steers it, or stops it, and a stop is that person's recorded act. A policy may make the run more careful on its own judgement; it never loosens anything.
+
+The shipped default policy:
+- A run makes progress when a model turn finishes with a tool call that runs, or with a final message.
+- The same tool call with the same arguments returning the same result, as many times in a row as the policy sets (3 by default), is not progress.
+- The policy holds the run after as many turns without progress as the profile sets.
+
+A model-judged detector can replace this default without a change to Fiber.
+
+The runtime keeps the mechanism around any policy:
+- Time in the waiting state never counts against it. A run waiting three days on a parent's answer is not stuck.
+- A tool may declare a call as a poll (wait for CI, check an inbox), with its interval. Repeated calls to a declared poll put the run in the waiting state, named after what it polls, so the console can say what the run waits on. This stays in the runtime because a person must be able to read it (premise 9.4). Undeclared repetition is the policy's to judge.
+
+Rejected: ending the run when the limit passes, as this chapter first said. A better model loops less, so the rule fires mostly on legitimate work: an agent-built tool that didn't declare a poll, a retry after a wait, a check run again on purpose. Ending the run there makes the guess harsher than the boundary, because an exhausted budget only holds the run.
 
 Rejected: a wall-clock limit on the whole run. It ends a role that legitimately lives for weeks, and it never catches a run spinning fast.
 
@@ -70,10 +83,10 @@ Rejected: a wall-clock limit on the whole run. It ends a role that legitimately 
 Every tool call passes the same steps, in order, and the first that decides wins:
 1. Local rules (`app.md`, amendment 6). A rule decides in one of three ways: it forbids the call, which blocks it; it requires named approvers ("over 1,000 needs both adults"), which sends the call to step 4 with those approvers; or it doesn't apply. Law-marked rules (amendment 5) always apply.
 2. Grants. A grant may be scoped by arguments: a tool plus conditions on its arguments ("send, to this thread only", "pay, this payee, up to this amount"). A call inside a grant whose lease is live is allowed. A call inside an expired or spent lease becomes an ask. A grant never satisfies a rule that requires approvers unless those approvers gave it, recorded in the grant: a standing yes from both adults for one payee covers that payee's payments over 1,000, and one adult's grant doesn't.
-3. The reviewer, if the record turns it on, with the policy and model kind the record names.
+3. The reviewer, if a rule turns it on for this run (decision 11), with the policy and model kind the record names.
 4. An ask to a person, through the platform.
 
-The log records each decision with what decided it: the rule, the grant and its lease, the reviewer and its stage, or the answer and its provenance (decision 6). Fiber logs this today as `permission_resolved` with `decided_by`. The shape stays, and grows the new deciders.
+The log records each decision with what decided it: the rule, the grant and its lease, the reviewer and its reason, or the answer and its provenance (decision 6). Fiber logs this today as `permission_resolved` with `decided_by`. The shape stays, and grows the new deciders.
 
 The runtime has no "check off" switch (`people.md`, Q4). Turning the check off is loosening rules, and the platform resolves the result. The record carries the rules still on for this run, and law-marked rules are always among them. When the run's principal or audience falls in a check-off scope, that scope is a standing grant like any other: it arrives as a lease, decides at step 2, and ends when its lease expires or is revoked. Rule changes during the run arrive as logged events and apply from the next call (`app.md`, decision 8). Every decision in the log names the rule or grant that made it, so a call allowed under a check-off scope says so.
 
@@ -125,34 +138,46 @@ Rejected: credentials in the run's environment, as a local Fiber has them today.
 
 Each run's tool execution is isolated from every other run's, and from the platform. Today that is Landlock and seccomp on Linux and the Seatbelt sandbox on macOS. A microVM per run follows (`premises.md`, the microVM decision). Which isolation a run gets, and on what machine, is a field of the record that the runtime enforces and refuses to start without. The choices and their costs are the machines chapter's (aakshintala/fiber#5744).
 
-### 11. What leaves the core for the coding package
+### 11. The reviewer's lasting job, and what leaves the core for the coding package
+
+The reviewer does two jobs, and only one lasts (premise 9; `research/bitter-lesson-audit.md`, finding 2):
+- It catches the acting model's mistakes. That fades as models improve, and a reviewer from the same family makes correlated mistakes anyway.
+- It gives a second look from a context that the untrusted text the run read didn't steer. Prompt injection is a property of reading attacker-controlled text, not of being unintelligent, so this job lasts.
+
+The core promises the lasting job and nothing about how it's done. The reviewer sees the proposed call, the run's rules, the work's agreement (`coordination.md`, decision 4) and where the call's inputs came from: which tool results, arrivals and messages, by reference. It returns allow or ask, with a reason, and the log records it (decision 5). Stages, cached chains and the verdict format are the default implementation. They are tuned to today's latency and cost, and the core doesn't promise them.
+
+Open: v0.0.1's coding reviewer also reads the transcript, untrusted text included. Moving it to provenance only changes v0.0.1's behaviour (premise 7), so it waits until a measurement shows the narrower input still catches what the current one does.
+
+Whether the reviewer is on is a setting a rule reads (`app.md`, amendment 2), not a profile field the app's author sets. Turning it on changes who answers for calls no rule or grant covers. With it off, a person answers each one at step 4. With it on, a model may allow them. So the setting is shown when the app is installed, and only the people who answer those asks can change it. Off is a supported state, not a degraded one. A deployment can turn the reviewer off, because ratification by people is enough or because models are good enough, without a change to Fiber. The coding package's default stays on, so v0.0.1's behaviour doesn't change.
 
 The runtime keeps:
 - the model loop and providers;
 - the tool interface and extension hooks;
-- the permission check and the reviewer's mechanism (stages, chains, compaction, verdicts);
+- the permission check and the reviewer check as promised above;
 - asks, the log, the content store, memory, compaction, sleep and resume, credential injection and isolation.
 
 The coding package takes:
 - the built-in coding tools (edit, shell, search and the rest);
 - the coding system prompt;
-- the reviewer's coding policy: its list of harms and its examples are about workspaces, branches and pushes.
+- the reviewer's coding policy. Its list of harms and its examples are about workspaces, branches and pushes, and they are a replaceable default.
 
-A package supplies a reviewer policy the same way it supplies a system prompt, and the record names which one a run uses. An app with no package of its own can still turn the reviewer on, with the platform's general policy.
+A package supplies a reviewer policy the same way it supplies a system prompt, and the record names which one a run uses. The platform's general policy judges a call against the run's own rules and the work's agreement, not against a fixed list of harms. An app with no package of its own can still have the reviewer on, with that general policy.
 
 This is staged. First a record selects among what exists, and the coding package is the default. Later the coding parts move behind a package key. v0.0.1's behaviour doesn't change (premise 7).
 
-Rejected: the reviewer as part of the coding package. Every app with actions that matter wants a second look before an action, and the mechanism (stages, a cached chain, an ask on doubt) is the same for all of them. Only the policy differs.
+Rejected: the reviewer as part of the coding package. Every app with actions that matter wants an independent look before an action. Only the policy differs.
+
+Rejected: reviewer on or off as a profile field. It decides who answers for everything unruled, which is a boundary, and an app's author shouldn't hold it alone.
 
 ### What ADR 0012's gap list became
 
 | Gap | Where it is answered |
 |---|---|
-| Rules set at start, including the reviewer | `app.md` D8; here, decisions 2 and 5 |
+| Rules set at start, including the reviewer | `app.md` D8; here, decisions 2, 5 and 11 |
 | Picked tools and standing prompt | `app.md` D8; here, decision 11 |
 | A versioned protocol | Record version, decision 2; the promise is aakshintala/fiber#5745 |
 | Long-running steered sessions | Decisions 1, 3 and 7 |
-| A no-progress limit | Decision 4 |
+| A no-progress limit | Decision 4, as a replaceable policy that holds and asks |
 | Grants scoped by arguments | Decision 5 |
 | An answer with edited arguments | Decision 6 |
 | An answer records who gave it | Decision 6 |
