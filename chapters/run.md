@@ -61,7 +61,7 @@ Rejected: success and failure as exit codes only. A caller supervising a run for
 
 The profile sets a no-progress limit. A run makes progress when a model turn finishes with a tool call that runs, or with a final message. Time in the waiting state doesn't count against the limit: a run waiting three days on a parent's answer is not stuck. When the limit passes with no progress, the runtime ends the run as out of progress and records the last turns as the reason.
 
-Repetition counts as no progress. The same tool call with the same arguments returning the same result, three times in a row, is not progress, and the limit keeps counting. Waiting on purpose is different: a tool may declare a call as a poll (wait for CI, check an inbox), with its interval. Repeated calls to a declared poll put the run in the waiting state, named after what it polls, so they neither count as progress nor against the limit. Undeclared repetition still counts.
+Repetition counts as no progress. The same tool call with the same arguments returning the same result, as many times in a row as the profile sets (3 by default), is not progress, and the limit keeps counting. Waiting on purpose is different: a tool may declare a call as a poll (wait for CI, check an inbox), with its interval. Repeated calls to a declared poll put the run in the waiting state, named after what it polls, so they neither count as progress nor against the limit. Undeclared repetition still counts.
 
 Rejected: a wall-clock limit on the whole run. It ends a role that legitimately lives for weeks, and it never catches a run spinning fast.
 
@@ -89,7 +89,7 @@ When the check reaches an ask, the runtime writes an ask event and the run waits
 
 Rules about how an answer came ("a spoken yes counts only below an amount") are local rules, judged by the runtime on this provenance. A person's edit replaces the call's arguments. The edited call goes through step 1 again, and the answering approver must be able to approve it: an edit is allowed only within what that person could have approved for the edited call, under the rules and their own powers, not the run's grants. So a person can't edit a call past a law-marked rule, or raise an amount above their own limit. It doesn't go through the reviewer: the person has seen it. The log keeps both versions and the account that edited them.
 
-An ask may carry an expiry the profile sets. An expired ask is a no, recorded as expired, not as a person's refusal.
+An ask may carry an expiry the profile sets. An expired ask is never a yes: the act doesn't happen, and the log records the ask as expired, not as a refusal. The runtime sees only platform asks. An app's own asks are opaque to it (`working/people-frontier.md`, round two, Q1), and the app decides what their expiry means.
 
 Rejected: answers as plain yes or no, with who answered left to the platform. The run's log is the audit record, and "who approved this payment" must be answerable from it alone.
 
@@ -107,7 +107,7 @@ Rejected: content inline in the log, as Fiber writes it today. It's simpler, but
 
 Every memory item carries the audience of the run that wrote it, stamped at write and never edited (`people.md`, Q3).
 
-The record carries the run's read set, resolved by the platform at start: the audiences whose items this run may read. That means every audience the principal may read that includes the run's audience, plus those readable by it under a recorded rule, such as a parent reading a child's audience, for the parent's own runs. The runtime needs no audience graph of its own. Because the record is fixed, a change in who may read what ends the run (`app.md`, amendment 8).
+The record carries the run's read set, resolved by the platform at start: the audiences whose items this run may read. That means every audience the principal may read that includes the run's audience, plus those readable by it under a rule the app records. The platform provides that rule as a primitive and sets none itself; a parent reading a child's audience is a developer example. The runtime needs no audience graph of its own. Because the record is fixed, a change in who may read what ends the run (`app.md`, amendment 8).
 
 The runtime filters at the read, in the memory and tool layer, before anything reaches the model. A release from a narrower audience arrives as a share event (item, target audience, who said yes, when). From then on the item is readable through that share, and revoking the share removes it. Content already shown to the model before a revoke stays in that run's history. That's a known limit: the share's next read fails, and the log shows when it was revoked.
 
