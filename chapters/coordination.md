@@ -101,7 +101,7 @@ Rejected:
 
 Everyone in a thread sees everything posted in it. A thread's members, people, agents and contacts, are its audience (`people.md`, premise 3), and a post has no audience of its own. A remark that some members must not see goes in a separate thread with a narrower audience.
 
-A member may be a run. A run started to answer one request (`run.md`, decision 12) is a member of its request thread in its own right, so its post there is a post by another member even when both runs act for the same agent. A thread a run opens has an audience no wider than that run's own (`run.md`, decision 2). An app that leaves such a thread out of its default view is filtering what it shows; the read rule is still the thread's audience.
+A member may be a run. A run started to answer one request (`run.md`, decision 12) is a member of its request thread in its own right, so its post there is a post by another member even when both runs act for the same agent. A thread a run opens has an audience no wider than that run's own (`run.md`, decision 2).
 
 When work involves an outsider, the agent opens two threads together, joined by the piece of work: one the outsider is in, and an internal one without them. The realtor's notes on a lead go in the internal thread, and the read rule keeps them from the lead. No per-post setting exists to get wrong.
 
