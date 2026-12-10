@@ -34,8 +34,6 @@ The platform decides who is told about what, and when (`reach.md` decision 4). T
 
 Why in the client module: a push key belongs to one published phone app, so the platform cannot hold it without being tied to one client. A second client ships its own connector with its own keys.
 
-Changed 2026-12-10: the first wording, "the client delivers notifications", read as if the device delivers. It does not; the connector is server-side.
-
 ## Open
 
 - What the client shows first, and how an app's screens sit beside the inbox and threads.
