@@ -49,7 +49,7 @@ Rejected: the runtime starts what it can and reports what it skipped. Friendlier
 A run is in one of five states, and the caller can read the state and the reason at any time:
 - starting: the record is being checked, and the workspace set up;
 - running: the model loop is working;
-- waiting: blocked on an ask, a lease, a tool or a schedule, and named in the state. A run its progress policy holds waits on an ask named "stuck" (decision 4). A waiting run may exit and resume (decision 1);
+- waiting: blocked on an ask, a lease, a tool, a schedule or a reply in one or more threads, and named in the state. A run its progress policy holds waits on an ask named "stuck" (decision 4). A waiting run may exit and resume (decision 1);
 - ended: done, stopped by the caller, failed, or replaced (`app.md`, amendment 8). The reason is one of those words plus a sentence;
 - lost: the runtime can't find its process and hasn't recorded an end. A supervisor marks it lost and either resumes it from the log or ends it as failed. Lost is never silent.
 
@@ -168,6 +168,22 @@ This is staged. First a record selects among what exists, and the coding package
 Rejected: the reviewer as part of the coding package. Every app with actions that matter wants an independent look before an action. Only the policy differs.
 
 Rejected: reviewer on or off as a profile field. It decides who answers for everything unruled, which is a boundary, and an app's author shouldn't hold it alone.
+
+### 12. A run starts other runs through the board, not as subagents
+
+The runtime has one way to start a run, and a run that wants help uses it like any other caller. There are no subagents: no parent-child relationship between runs, and no second mechanism for "a run started by a run". v0.0.1's delegates (`docs/delegates.md`) stay as they are (premise 7).
+
+- **Asking.** A run that wants help opens a thread on the board and posts the request there. The post starts the helper run through the post trigger (`coordination.md`, decision 1), so starting a run adds no new trigger. The helper has its own start record, checked as decision 2 says. The started run's record names the piece of work it serves, so cost, the log and the console trace through the work, not through a parent.
+- **The answer.** The started run posts its result in that thread. The asking run waits in the waiting state, named after the threads it waits on (decision 3), and the platform delivers the reply. A wait can name several threads and wake once when all have replied, or at the first reply (`coordination.md`, decision 1). A helper that fails or is stopped before it posts still wakes its asker: the runtime posts its end in the thread.
+- **Ending.** The record says how long a run lives. A run started to answer one request ends once it has posted its result. A role's run ends as decision 3 says. The runtime ends runs, and any principal with authority over the work can stop one. No run ends because another one did.
+- **Limits.** Runaway starting is held by the work's budget lease (`app.md`, decision 8 and amendment 6) and the progress policy (decision 4), not by a depth limit on a tree.
+- **Permissions.** A started run's record is checked like any other (decision 2). A run may start only a run whose rules are no wider than its own, so starting a run can't widen what a run may do. It is an act the starting run delegates, under `app.md` amendment 12.
+- **Fork** is a start record that also names the starting run's log up to now, so the new run continues from a copy of that conversation. It uses the same start, thread and wait.
+- **What people see.** The board stores every thread, and an app is a filter over it. A request thread's members are the two runs, and the piece of work joins it to the rest (`coordination.md`, decision 5). The console app leaves it out of its default view, which is a filter, not a read rule.
+
+The tool a model calls to get help is an API on top of this, chosen for ergonomics. If one call that starts five helpers and returns their five answers is easier for a model than start, post and wait, that call is kept and built from these primitives. The tool's shape is chosen by measuring models using it, not by the mechanism underneath.
+
+Rejected: subagents as their own mechanism, with a parent tree, as v0.0.1's delegates are. A tree gives a depth limit and stop-with-parent for free. It also needs a second way to start a run, a second way to return a result and a second way to wake, beside the board's. The budget lease already limits runaway starting, and ending is the runtime's in both designs.
 
 ### What ADR 0012's gap list became
 
