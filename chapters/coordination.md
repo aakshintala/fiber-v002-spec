@@ -4,7 +4,7 @@ Fiber ticket: aakshintala/fiber#5740. Written by design.
 
 ## Question
 
-**What are coordination's primitives?** Pieces of work and their states and checks, threads, cards, schedules and date wakes, decisions and their record, and post-only-if-unchanged. Decide which are general and which are factory-only.
+**What are coordination's primitives?** Pieces of work and their states and checks, threads, asks, schedules and date wakes, decisions and their record, and post-only-if-unchanged. Decide which are general and which are factory-only.
 
 ## Premises
 
@@ -13,7 +13,7 @@ Fiber ticket: aakshintala/fiber#5740. Written by design.
 3. The starting set of primitives is what Yard proves, plus two the four apps need (premise 8):
    - pieces of work, whose kinds declare steps (an app's pipeline);
    - threads;
-   - cards;
+   - asks;
    - schedules and date wakes;
    - decisions and their record;
    - post-only-if-unchanged;
@@ -69,7 +69,7 @@ Rejected:
 
 An app ships its starting pipelines. A pipeline is then deployment data. A role whose mandate covers a pipeline changes it while the deployment runs: it adds or removes steps, changes who staffs a step, and changes a step's settings. Each change is recorded.
 
-A change that adds a step or staff, or tightens a check, goes through on the role's mandate. A change that removes or weakens a check, review or approval loosens a rule (run.md D5), so it needs that rule's approvers. A rule's approvers may include a role. A person who wants a role to loosen rules within its own area names it among the approvers, and so hands that power to the role. A change that moves who answers a card still needs the account the card is addressed to (`people.md`, premise 2).
+A change that adds a step or staff, or tightens a check, goes through on the role's mandate. A change that removes or weakens a check, review or approval loosens a rule (run.md D5), so it needs that rule's approvers. A rule's approvers may include a role. A person who wants a role to loosen rules within its own area names it among the approvers, and so hands that power to the role. A change that moves who answers an ask still needs the account the ask is addressed to (`people.md`, premise 2).
 
 For most people who use an app, pipelines are invisible. An agent sets them up and runs them on the person's behalf, and the person sees only what is being handled for them (decision 4).
 
@@ -126,7 +126,7 @@ Rejected: decisions as ordinary posts, found by search. This adds no primitive, 
 ### 7. The rest of the starting set
 
 - **Post-only-if-unchanged.** A post or an act is refused if the thread or piece of work it depends on changed since the agent last read it. This is a correctness rule and is general.
-- **Cards are the platform's asks** (`people.md`, round two Q1). Coordination adds no other kind.
+- **An ask is the platform's** (`people.md`, round two Q1). Coordination adds no other kind of request to a person.
 - **Schedules and date wakes** are decision 1's schedule trigger.
 - **Conflicting mandates** (premise 4). When two mandates disagree about one act, the act is held and both mandates' owners are asked. This follows from the fail-closed guarantee. A deployment may set an order between mandates ("the security freeze wins over merges"). That order is a rule with approvers, so it cannot be loosened silently.
 

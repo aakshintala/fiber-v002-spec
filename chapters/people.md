@@ -5,7 +5,7 @@ Fiber ticket: aakshintala/fiber#5739. Written by design.
 ## Question
 
 
-**How are people modelled?** Identity and login, teams, audiences (who may see a subject), who answers a card (one, either, or both), and acting on someone's behalf.
+**How are people modelled?** Identity and login, teams, audiences (who may see a subject), who answers an ask (one, either, or both), and acting on someone's behalf.
 
 ## Decisions
 
@@ -26,5 +26,5 @@ To settle:
 - order and grouping;
 - what the sender sees: delivered, read, answered;
 - how notifications follow from it;
-- how it works with several people. A card that one, either or both must answer appears in each of their inboxes, and it leaves the other inbox when one answers;
+- how it works with several people. An ask that one, either or both must answer appears in each of their inboxes, and it leaves the other inbox when one answers;
 - how audiences limit what shows.
