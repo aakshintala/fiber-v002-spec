@@ -44,7 +44,7 @@ Owed: compliance. A business deployment shown on a personal phone beside a house
 
 ### 4. An app adds; it never replaces the platform
 
-An app adds kinds of work, roles, connectors, rules, screens and settings. Installing or upgrading an app never loosens a rule that is already in force. Replacing a part of the platform (how approvals work, how cards render) is a platform extension, installed by the deployment's owner, not an app.
+An app adds kinds of work, roles, connectors, rules, screens and settings. Installing or upgrading an app never loosens a rule that is already in force. Replacing a part of the platform (how approvals work, how asks are drawn) is a platform extension, installed by the deployment's owner, not an app.
 
 This is about the platform Fiber becomes, not today's Fiber: today's extensions replace built-in tools by name, and that stays true for the packages a run is built from.
 
@@ -70,7 +70,7 @@ Fiber is three layers. The runtime runs one agent: a run, its log, its tools, sl
 
 Rules flow as a control plane to a data plane: the platform decides rules, budgets and on-behalf-of, fixes them in the start record, and the runtime enforces them locally at each tool call, holding while the platform is down. "Control plane" and "data plane" describe that flow; they are not names for the layers, because the platform also holds data and hosts code.
 
-Rejected names: "engine" for the runtime (the model loop is one part of it, among the services around it); "team" (not descriptive of the layer); "coordination" (the board and cards are one part of the platform, and remain the coordination chapter's subject); "control plane" (the platform holds data); "OS" (overclaims, and "agent OS" is a crowded label); "host" (means a machine); "core" (reads as the innermost layer); "workspace" (closer to a deployment than a layer); "hub" (Fiber's ADR 0009 uses it).
+Rejected names: "engine" for the runtime (the model loop is one part of it, among the services around it); "team" (not descriptive of the layer); "coordination" (the board and asks are one part of the platform, and remain the coordination chapter's subject); "control plane" (the platform holds data); "OS" (overclaims, and "agent OS" is a crowded label); "host" (means a machine); "core" (reads as the innermost layer); "workspace" (closer to a deployment than a layer); "hub" (Fiber's ADR 0009 uses it).
 
 ### 7. Data: the phone model
 
