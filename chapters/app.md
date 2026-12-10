@@ -10,7 +10,7 @@ Fiber ticket: aakshintala/fiber#5738. Written by design.
 
 ### 1. An app is declarations plus code the platform hosts
 
-An app is a package: its kinds of work, permission rules, role charters, screen layouts and settings, plus connectors as code the platform starts, supervises and restarts. An app owns no server and calls no platform API from outside. Its screen layouts are written for the client, which is not part of the platform (`reach.md` decisions 1 and 2, `client.md`); the platform stores them with the package and does not read them.
+An app is a package: its kinds of work, permission rules, role charters and settings, plus connectors as code the platform starts, supervises and restarts. An app owns no server and calls no platform API from outside. Its screens are in its client, a program of its own built from Fiber's client kit (`client.md` decision 1), which is not part of the platform and uses the API as any client does (`reach.md` decisions 1 and 2).
 
 Why: every act passes a run's permission check. That is a platform guarantee, built in, not a convention an app may skip. Turning the check off is loosening rules, each by its own approvers, or a standing grant over one person or audience (`people.md`, round one Q4); it is never an app's choice. And the people these apps serve (a family, a solo realtor) can host one thing, not one per app.
 

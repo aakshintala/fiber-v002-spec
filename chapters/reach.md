@@ -27,12 +27,12 @@ The platform defines what runs and people say to each other: runs, threads, post
 
 An ask is the request a run makes of a person. It is the platform's because a run stops on it and resumes on its answer, and the permission check reads that answer. The platform fixes its kind (a question, an approval, a permission, a sign-in), its fields and options, who may answer, when it expires, and the answer's shape. MCP defines its elicitation the same way, a schema and no appearance, and an ask is carried to an MCP tool as an elicitation where one applies. The word is "ask", not "card": a card is one way a client may draw it.
 
-Screens are the client's (`client.md`). The catalogue of parts a screen is made from, its sandboxed escape hatch (`app.md` decision 4), and how an ask is drawn all belong to the client module. So an app has two halves: what the platform hosts (kinds of work, roles, rules, connectors, settings, data) and its screens, written for a client.
+Screens are the client's (`client.md`). The catalogue of parts a screen is made from, its sandboxed escape hatch (`app.md` decision 4), and how an ask is drawn all belong to the client module. So an app has two halves: what the platform hosts (kinds of work, roles, rules, connectors, settings, data) and its screens, which are in its own client program, built from the client kit (`client.md` decision 1).
 
 Consequences:
-- An app's screens are tied to the client they were written for. Whether the web, phone and terminal programs share one screen format is the client's decision.
+- An app's screens live in that app's client. Whether the web, phone and terminal programs share one screen format is the client's decision.
 - A client that draws an ask misleadingly cannot make it pass: the platform checks every answer against who may give it. It can only present it badly.
-- Fiber is the runtime, the platform and the client. An app is built on the platform and drawn by the client.
+- Fiber is the runtime, the platform and the client. An app is built on the platform, and its client is built from the client kit.
 
 Rejected: the screen and ask formats both on the platform's side, as HTML is to browsers, so any client could draw any app. It solves for several clients, which nothing in v0.0.2 has, and it puts a user interface format inside the platform.
 
