@@ -10,7 +10,7 @@ Fiber ticket: aakshintala/fiber#5738. Written by design.
 
 ### 1. An app is declarations plus code the platform hosts
 
-An app is a package: its kinds of work, permission rules, role charters, screen layouts and settings, plus connectors as code the platform starts, supervises and restarts. An app owns no server and calls no platform API from outside.
+An app is a package: its kinds of work, permission rules, role charters, screen layouts and settings, plus connectors as code the platform starts, supervises and restarts. An app owns no server and calls no platform API from outside. Its screen layouts are written for the client, which is not part of the platform (`reach.md` decisions 1 and 2); the platform stores them with the package and does not read them.
 
 Why: every act passes a run's permission check. That is a platform guarantee, built in, not a convention an app may skip. Turning the check off is loosening rules, each by its own approvers, or a standing grant over one person or audience (`people.md`, round one Q4); it is never an app's choice. And the people these apps serve (a family, a solo realtor) can host one thing, not one per app.
 
@@ -66,7 +66,7 @@ Owed: who may loosen which rule (people, aakshintala/fiber#5739); rules that nee
 
 ### 6. Three layers: runtime, platform, apps
 
-Fiber is three layers. The runtime runs one agent: a run, its log, its tools, sleep and resume, and the services around the model loop. The platform is everything above it: the board, people, the inbox, rules, settings, data, and hosting apps' code. Apps sit on top and only add (decision 4). "Fiber" means all three; write "platform layer" where "the platform" could be read as the whole product.
+Fiber is three layers. The runtime runs one agent: a run, its log, its tools, sleep and resume, and the services around the model loop. The platform is everything above it: the board, people, the inbox, rules, settings, data, and hosting apps' code. Apps sit on top and only add (decision 4). "Fiber" means all three; write "platform layer" where "the platform" could be read as the whole product. The client a person opens is not a layer: it is a module outside the platform that uses its API (`reach.md` decision 1).
 
 Rules flow as a control plane to a data plane: the platform decides rules, budgets and on-behalf-of, fixes them in the start record, and the runtime enforces them locally at each tool call, holding while the platform is down. "Control plane" and "data plane" describe that flow; they are not names for the layers, because the platform also holds data and hosts code.
 
