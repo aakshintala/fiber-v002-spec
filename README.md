@@ -9,6 +9,7 @@ This repository holds the spec for Fiber v0.0.2, the general agent runtime, whil
 - `working/` holds drafts and pre-work. Nothing in it merges into Fiber.
 - Issues here coordinate the work: one map issue and one issue per chapter. The matching Fiber issues (#5736 to #5750) stay as they are until the final merge.
 - Changes go through pull requests. A chapter that touches the runtime's internals is reviewed by surveyor before it merges here.
+- A decision holds until later work shows it wrong. It is then changed in place by a pull request that says which decision changed and why; the chapter carries only the current rule and what it rejected.
 - Terms come from Fiber's `GLOSSARY.md`. A new term is defined in the chapter that introduces it and added to the glossary at the final merge.
 
 ## Before the final merge into Fiber
@@ -24,6 +25,7 @@ The Fiber repository is public. Before the merge, remove household detail, peopl
 | `people.md` | How people are modelled, and a person's inbox | design | aakshintala/fiber#5739, aakshintala/fiber#5750 |
 | `coordination.md` | Coordination's primitives | design | aakshintala/fiber#5740 |
 | `reach.md` | How an app reaches people | design, with surveyor for the TUI | aakshintala/fiber#5741 |
+| `client.md` | The client: what a person opens | design | none yet (spec #76) |
 | `packaging.md` | How an app is packaged, installed and upgraded | design | aakshintala/fiber#5742 |
 | `machines.md` | Where the runtime runs, and the machines it starts | surveyor | aakshintala/fiber#5744 |
 | `protocol.md` | What the protocol promises, and from when | surveyor | aakshintala/fiber#5745 |
