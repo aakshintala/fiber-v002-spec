@@ -28,9 +28,13 @@ Why: a catalogue designed for apps that do not exist yet is a guess, and a gener
 
 Rejected: a catalogue designed up front from the four test apps (premise 8). It would be ready when the second app arrives, but three of the four exist only on paper, and their screens would be designed without anyone using them.
 
-### 3. The client delivers notifications
+### 3. The client module ships push delivery
 
-The platform decides who is told about what, and when (`reach.md` decision 4). The client module holds everything that delivers it to a device: the push connector with the phone app's keys, and what a notice says and looks like on each device. A deployment that installs the client installs its push connector with it.
+The platform decides who is told about what, and when (`reach.md` decision 4). The client module ships the push connector: a server-side process that runs in the deployment beside the platform, reads notices through the API, holds the phone app's push keys and sends to Apple's and Google's push services. The device only receives a notice and shows it; what a notice says and looks like on each device is the client's. A deployment that installs the client installs its push connector with it.
+
+Why in the client module: a push key belongs to one published phone app, so the platform cannot hold it without being tied to one client. A second client ships its own connector with its own keys.
+
+Changed 2026-12-10: the first wording, "the client delivers notifications", read as if the device delivers. It does not; the connector is server-side.
 
 ## Open
 
@@ -38,4 +42,5 @@ The platform decides who is told about what, and when (`reach.md` decision 4). T
 - The phone, the web and the terminal: one program or three, and whether they share one screen format.
 - How Fiber's existing TUI and its extension-owned views and overlays (#4833, #5637) relate to the client.
 - Showing several deployments together, labelled by where each item came from (`app.md` decision 3), and the compliance limits on it.
+- A deployment that does not hold the phone app's push keys, because someone else runs it, reaches devices through a push gateway run by the app's publisher: each deployment sends notices to the gateway, which holds the keys (the Matrix model; Signal and ntfy do the same). Whether Fiber runs one, which is a hosted service with its own cost, is decided when a second party self-hosts with the published phone app. Until then the keys sit in the one deployment.
 - The toolkit the client is built with.

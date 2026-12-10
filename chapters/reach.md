@@ -44,11 +44,11 @@ A portal for outsiders, a web page a realtor's clients sign in to, is a program 
 
 Rejected: outsiders get accounts and use the client. Every lead would need a sign-up before a first reply, which is the step that loses them.
 
-### 4. The platform decides who is told; the client delivers
+### 4. The platform decides who is told; connectors deliver
 
 When something needs a person (an ask addressed to them, a thread waiting on them, a reminder), the platform decides whether, when and how urgently they are told. It applies the person's settings: quiet hours, urgency, a reminder when an ask goes unanswered, and moving to another channel after a time. It records each notice and what became of its delivery. A notice carries only what the person's audience may see.
 
-Delivery is done by connectors. Push to the person's devices belongs to the client module (`client.md` decision 3); email, SMS and chat are connectors of their own, the ones decision 3 uses. With no delivery installed, a notice still waits in the person's inbox.
+Delivery is done by connectors. Push to the person's devices is a server-side connector the client module ships (`client.md` decision 3); email, SMS and chat are connectors of their own, the ones decision 3 uses. With no delivery installed, a notice still waits in the person's inbox.
 
 Why: the rules about telling a person hold once, whatever the channel, and no delivery code or device key is in the platform.
 
