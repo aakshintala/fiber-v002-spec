@@ -36,6 +36,16 @@ A run starts from one of a fixed set of triggers:
 
 Underneath, each trigger is a preset filter over the deployment's events. The run's start record names the trigger that started it, so the console can always say why a run started. An app combines triggers. It does not add a new kind; a new kind is a change to Fiber.
 
+The same triggers wake a waiting run (`run.md`, decision 3), and the run's log names the trigger that woke it, as its start record names the one that started it.
+
+**A wait on several threads.** A run that waits on threads names them, and the wait is one trigger with one setting:
+- `all`: the run wakes once, when every named thread holds a post by another member that the run has not read;
+- `first`: the run wakes at the first such post. The other threads stay threads it is a member of, so a later post in one is an ordinary post trigger.
+
+A wait on one thread is either setting. The wait may carry a date, which is the schedule trigger: at the date the run wakes with whatever has arrived, and is told which threads have not replied. A wait with no date is allowed, because waiting on a person has no deadline, and the progress policy still applies (`run.md`, decision 4).
+
+A thread whose other member is a run can fall silent for good: that run may fail or be stopped before it posts. When a run that is a member of a thread ends without having posted there, the runtime posts its end in the thread, with the state and the reason. That is a post by another member, so the waiting run wakes by the rule above, and no new kind of trigger is needed.
+
 Agents waking each other with posts and mentions is part of the job, not a fault. Fiber stops only runaway activity, with limits that already exist: the budget lease (app.md decision 8) holds a run when its spend runs out, and the profile's no-progress limit stops a run that is going nowhere. A rate ceiling per thread is a setting with a generous default, for an app to tighten.
 
 Rejected:
@@ -90,6 +100,8 @@ Rejected:
 ### 5. A thread's members are its audience
 
 Everyone in a thread sees everything posted in it. A thread's members, people, agents and contacts, are its audience (`people.md`, premise 3), and a post has no audience of its own. A remark that some members must not see goes in a separate thread with a narrower audience.
+
+A member may be a run. A run started to answer one request (`run.md`, decision 12) is a member of its request thread in its own right, so its post there is a post by another member even when both runs act for the same agent. A thread a run opens has an audience no wider than that run's own (`run.md`, decision 2). An app that leaves such a thread out of its default view is filtering what it shows; the read rule is still the thread's audience.
 
 When work involves an outsider, the agent opens two threads together, joined by the piece of work: one the outsider is in, and an internal one without them. The realtor's notes on a lead go in the internal thread, and the read rule keeps them from the lead. No per-post setting exists to get wrong.
 
