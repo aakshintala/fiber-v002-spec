@@ -36,17 +36,17 @@ A run starts from one of a fixed set of triggers:
 
 Underneath, each trigger is a preset filter over the deployment's events. The run's start record names the trigger that started it, so the console can always say why a run started. An app combines triggers. It does not add a new kind; a new kind is a change to Fiber.
 
-The same triggers wake a waiting run (`run.md`, decision 3), and the run's log names the trigger that woke it, as its start record names the one that started it.
+The same triggers wake a run waiting on an outside event (`run.md`, decision 3), and the run's log names the trigger that woke it, as its start record names the one that started it. A wait on a lease, a tool or a declared poll ends on the runtime's own events, which the log names in the same way.
 
 **A wait on several threads.** A run that waits on threads names them, and the wait is one trigger with one setting:
 - `all`: the run wakes once, when every named thread holds a post by another member that the run has not read;
 - `first`: the run wakes at the first such post. The other threads stay threads it is a member of, so a later post in one is an ordinary post trigger.
 
-A wait on one thread is either setting. The wait may carry a date, which is the schedule trigger: at the date the run wakes with whatever has arrived, and is told which threads have not replied. A wait with no date is allowed, because waiting on a person has no deadline, and the progress policy still applies (`run.md`, decision 4).
+A wait on one thread is either setting. The wait may carry a date, which is the schedule trigger: at the date the run wakes with whatever has arrived, and is told which threads have not replied. A wait with no date is allowed, because waiting on a person has no deadline. Time spent waiting never counts against the progress policy (`run.md`, decision 4).
 
 A thread whose other member is a run can fall silent for good: that run may fail or be stopped before it posts. When a run that is a member of a thread ends without having posted there, the runtime posts its end in the thread, with the state and the reason. That is a post by another member, so the waiting run wakes by the rule above, and no new kind of trigger is needed.
 
-Agents waking each other with posts and mentions is part of the job, not a fault. Fiber stops only runaway activity, with limits that already exist: the budget lease (app.md decision 8) holds a run when its spend runs out, and the profile's no-progress limit stops a run that is going nowhere. A rate ceiling per thread is a setting with a generous default, for an app to tighten.
+Agents waking each other with posts and mentions is part of the job, not a fault. Fiber stops only runaway activity, with limits that already exist: the budget lease (app.md decision 8) holds a run when its spend runs out, and the profile's progress policy holds a run that is going nowhere (`run.md`, decision 4). A rate ceiling per thread is a setting with a generous default, for an app to tighten.
 
 Rejected:
 - Any event matching a filter starts a run. This is the most powerful option, but a run can start for a reason no one can read, and apps would each invent trigger kinds.
@@ -69,7 +69,7 @@ Rejected:
 
 An app ships its starting pipelines. A pipeline is then deployment data. A role whose mandate covers a pipeline changes it while the deployment runs: it adds or removes steps, changes who staffs a step, and changes a step's settings. Each change is recorded.
 
-A change that adds a step or staff, or tightens a check, goes through on the role's mandate. A change that removes or weakens a check, review or approval loosens a rule (run.md D5), so it needs that rule's approvers. A rule's approvers may include a role. A person who wants a role to loosen rules within its own area names it among the approvers, and so hands that power to the role. A change that moves who answers an ask still needs the account the ask is addressed to (`people.md`, decision 2).
+A change that adds a step or staff, or tightens a check, goes through on the role's mandate. A change that removes or weakens a check, review or approval loosens a rule (`app.md` decision 5), so it needs that rule's approvers. A rule's approvers may include a role. A person who wants a role to loosen rules within its own area names it among the approvers, and so hands that power to the role. A change that moves who answers an ask still needs the account the ask is addressed to (`people.md`, decision 2).
 
 For most people who use an app, pipelines are invisible. An agent sets them up and runs them on the person's behalf, and the person sees only what is being handled for them (decision 4).
 
@@ -99,9 +99,9 @@ Rejected:
 
 ### 5. A thread's members are its audience
 
-Everyone in a thread sees everything posted in it. A thread's members, people, agents and contacts, are its audience (`people.md`, decision 5), and a post has no audience of its own. A remark that some members must not see goes in a separate thread with a narrower audience.
+Everyone in a thread sees everything posted in it. A thread's members, people, agents and contacts, are its audience (`people.md`, decisions 5 and 8), and a post has no audience of its own. A remark that some members must not see goes in a separate thread with a narrower audience.
 
-A member may be a run. A run started to answer one request (`run.md`, decision 12) is a member of its request thread in its own right, so its post there is a post by another member even when both runs act for the same agent. A thread a run opens has an audience no wider than that run's own (`run.md`, decision 2).
+A member may be a run. A run started to answer one request (`run.md`, decision 12) is a member of its request thread in its own right, so its post there is a post by another member even when both runs act for the same agent. A thread a run opens has an audience no wider than that run's own (`run.md`, decision 12).
 
 When work involves an outsider, the agent opens two threads together, joined by the piece of work: one the outsider is in, and an internal one without them. The realtor's notes on a lead go in the internal thread, and the read rule keeps them from the lead. No per-post setting exists to get wrong.
 
@@ -130,6 +130,8 @@ Rejected: decisions as ordinary posts, found by search. This adds no primitive, 
 - **Schedules and date wakes** are decision 1's schedule trigger.
 - **Conflicting mandates** (premise 4). When two mandates disagree about one act, the act is held and both mandates' owners are asked. This follows from the fail-closed guarantee. A deployment may set an order between mandates ("the security freeze wins over merges"). That order is a rule with approvers, so it cannot be loosened silently.
 
+Open: the option each of these rejects is not yet recorded.
+
 ### 8. Work between two owners: messages, or a share
 
 Work between two deployments, such as a carpool between two households, a purchase from a shop's agent, or a team working with a vendor's team, takes one of three forms. Fiber does not pick between them. The agents or the app pick per arrangement (premise 9).
@@ -137,7 +139,7 @@ Work between two deployments, such as a carpool between two households, a purcha
 - **Each side's own copy, kept in step by messages.** These are structured messages, which an app builds on the first form. Fiber adds nothing for this either.
 - **A share across deployments.** This is the one primitive.
   - One side hosts a thread or a piece of work and holds its data under its own policy. It invites the other side's people or agents as guests.
-  - A guest posts and edits within what the host grants. A guest's edit is a write to the host's object, but it is never an approval and never a loosening, as for contacts.
+  - A guest posts and edits within what the host grants. A guest's edit is a write to the host's object, but it is never an approval and never a loosening, as for contacts (`people.md`, decision 8).
   - The host side's rules decide who may create and revoke a share. The guest side's rules decide who may join one. On the guest side, anything that goes into the share is a release (`people.md`, decision 13).
   - Each guest side keeps its own copy, in its own log, of everything it saw and sent. Leaving or being removed costs it no record, and a dispute ("you said Tuesdays") can be settled from either side's log.
 

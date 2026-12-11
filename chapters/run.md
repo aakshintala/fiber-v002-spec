@@ -81,10 +81,10 @@ Rejected: a wall-clock limit on the whole run. It ends a role that legitimately 
 ### 5. The permission check: one order, every decision logged
 
 Every tool call passes the same steps, in order, and the first that decides wins:
-1. Local rules (`app.md`, amendment 6). A rule decides in one of three ways: it forbids the call, which blocks it; it requires named approvers ("over 1,000 needs both adults"), which sends the call to step 4 with those approvers; or it doesn't apply. Law-marked rules (amendment 5) always apply.
+1. Rules (`app.md`, amendment 6). The runtime judges local rules. A verdict rule is judged by a platform call, and a call it cannot judge because the platform is down holds as a logged ask. A rule decides in one of three ways: it forbids the call, which blocks it; it requires named approvers ("over 1,000 needs both adults"), which sends the call to step 2, where only a grant those approvers gave satisfies it, and otherwise to step 4 with those approvers; or it doesn't apply. Law-marked rules (amendment 5) always apply.
 2. Grants. A grant may be scoped by arguments: a tool plus conditions on its arguments ("send, to this thread only", "pay, this payee, up to this amount"). A call inside a grant whose lease is live is allowed. A call inside an expired or spent lease becomes an ask. A grant never satisfies a rule that requires approvers unless those approvers gave it, recorded in the grant: a standing yes from both adults for one payee covers that payee's payments over 1,000, and one adult's grant doesn't.
 3. The reviewer, if a rule turns it on for this run (decision 11), with the policy and model kind the record names.
-4. An ask to a person, through the platform.
+4. An ask to the rule's approvers, through the platform. Where no rule names approvers, the ask goes to whoever answers the run's asks (`app.md`, decision 8 and amendment 5).
 
 The log records each decision with what decided it: the rule, the grant and its lease, the reviewer and its reason, or the answer and its provenance (decision 6). Fiber logs this today as `permission_resolved` with `decided_by`. The shape stays, and grows the new deciders.
 
@@ -95,12 +95,12 @@ Rejected: the reviewer before grants. A grant is the person's own yes given in a
 ### 6. Asks, and the answer's provenance
 
 When the check reaches an ask, the runtime writes an ask event and the run waits. The platform routes the ask: to whom, in whose inbox, and how many answers it needs (`app.md`, amendment 6). The runtime gets back one answer per approver, each with:
-- the account that answered;
+- the account that answered (`people.md`, decision 2);
 - the channel: typed, tapped or spoken, and on which device;
 - when;
 - the verdict: yes, no, or yes with edited arguments.
 
-Rules about how an answer came ("a spoken yes counts only below an amount") are local rules, judged by the runtime on this provenance. A person's edit replaces the call's arguments. The edited call goes through step 1 again, and the answering approver must be able to approve it: an edit is allowed only within what that person could have approved for the edited call, under the rules and their own powers, not the run's grants. So a person can't edit a call past a law-marked rule, or raise an amount above their own limit. It doesn't go through the reviewer: the person has seen it. The log keeps both versions and the account that edited them.
+Rules about how an answer came ("a spoken yes counts only below an amount") are local rules, judged by the runtime on this provenance. A person's edit replaces the call's arguments. The edited call goes through step 1 again, and the answering approver must be able to approve it: an edit is allowed only within what that person could have approved for the edited call, under the rules and their own powers (`people.md`, decision 3), not the run's grants. So a person can't edit a call past a law-marked rule, or raise an amount above their own limit. It doesn't go through the reviewer: the person has seen it. The log keeps both versions and the account that edited them.
 
 An ask may carry an expiry the profile sets. An expired ask is never a yes: the act doesn't happen, and the log records the ask as expired, not as a refusal. The runtime sees only platform asks. An app's own asks are opaque to it (`people.md`, decision 13), and the app decides what their expiry means.
 
@@ -128,7 +128,7 @@ Rejected: one memory store per audience, as ADR 0012's gap list first proposed. 
 
 ### 9. Credentials never enter the run
 
-The record names credential handles, not secrets. For each action, the profile chooses between the principal's delegated credential and the deployment's bot identity (`app.md`, amendment 4). When a call passes the check, the runtime asks the platform's broker for a short-lived credential for that call alone, and injects it into the tool's execution outside the model's context. It never appears in the log or the content store. A tool the model writes or runs can't read the credential of another call.
+The record names credential handles, not secrets. For each action, the profile chooses between the principal's delegated credential and the deployment's bot identity (`app.md`, decision 7, item 4). When a call passes the check, the runtime asks the platform's broker for a short-lived credential for that call alone, and injects it into the tool's execution outside the model's context. It never appears in the log or the content store. A tool the model writes or runs can't read the credential of another call.
 
 The workspace is set up before the run starts, by a step with wider rights than the run has: cloning, fetching packages and mounting stores. That step is logged, and its rights end before the first model call.
 
@@ -137,6 +137,8 @@ Rejected: credentials in the run's environment, as a local Fiber has them today.
 ### 10. Isolation is the runtime's, its shape is machines'
 
 Each run's tool execution is isolated from every other run's, and from the platform. Today that is Landlock and seccomp on Linux and the Seatbelt sandbox on macOS. A microVM per run follows (`premises.md`, the microVM decision). Which isolation a run gets, and on what machine, is a field of the record that the runtime enforces and refuses to start without. The choices and their costs are the machines chapter's (aakshintala/fiber#5744).
+
+Open: the option this decision rejects is not yet recorded.
 
 ### 11. The reviewer's lasting job, and what leaves the core for the coding package
 
@@ -175,7 +177,7 @@ The runtime has one way to start a run, and a run that wants help uses it like a
 
 - **Asking.** A run that wants help opens a thread on the board and posts the request there. The post starts the helper run through the post trigger (`coordination.md`, decision 1), so starting a run adds no new trigger. The helper has its own start record, checked as decision 2 says. Like every run's, its start record names the trigger that started it: here, the request post.
 - **The answer.** The started run posts its result in that thread. The asking run waits in the waiting state, named after the threads it waits on (decision 3), and the platform delivers the reply. A wait can name several threads and wake once when all have replied, or at the first reply (`coordination.md`, decision 1). A helper that fails or is stopped before it posts still wakes its asker: the runtime posts its end in the thread.
-- **Ending.** The record says how long a run lives. A run started to answer one request ends once it has posted its result. A role's run ends as decision 3 says. The runtime ends runs, and any principal with authority over the work can stop one. No run ends because another one did.
+- **Ending.** The record says how long a run lives. A run started to answer one request ends once it has posted its result. When a role's run ends is open; decision 3 says only how an end is recorded. The runtime ends runs, and any principal with authority over the work can stop one. No run ends because another one did.
 - **Limits.** Runaway starting is held by the work's budget lease (`app.md`, decision 8 and amendment 6) and the progress policy (decision 4), not by a depth limit on a tree.
 - **Permissions.** A started run's record is checked like any other (decision 2). A run may start only a run whose rules are no wider than its own, so starting a run can't widen what a run may do. It is an act the starting run delegates, under `app.md` amendment 12.
 - **Fork** is a start record that also names the starting run's log up to now, so the new run continues from a copy of that conversation. It uses the same start, thread and wait.

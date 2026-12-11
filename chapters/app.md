@@ -18,7 +18,7 @@ Each connector runs as its own supervised process, sandboxed when an agent wrote
 
 Rejected: an app as an outside program that receives events and calls the platform with a token, as Slack and Shopify apps do. Any language, any host, and crash isolation, but its acts outside a run escape the permission check, and each app needs hosting.
 
-Owed elsewhere: a public ingress for inbound events and strangers (machines, aakshintala/fiber#5744); how far an app's screens go beyond what the client draws (reach, aakshintala/fiber#5741). Who may loosen which rule is `people.md`, decision 6.
+Owed elsewhere: a public ingress for inbound events and strangers (machines, aakshintala/fiber#5744). Who may loosen which rule is `people.md`, decision 6.
 
 ### 2. Settings are an app's sixth part
 
@@ -48,7 +48,7 @@ An app adds kinds of work, roles, connectors, rules, screens and settings. Insta
 
 This is about the platform Fiber becomes, not today's Fiber: today's extensions replace built-in tools by name, and that stays true for the packages a run is built from.
 
-Pressure points: two apps in one deployment that both want to handle the same incoming message (which app's role files it) need a routing choice owned by the deployment; an app whose screen the catalogue cannot draw uses the sandboxed escape hatch (decision 1, reach).
+Pressure point: two apps in one deployment that both want to handle the same incoming message (which app's role files it) need a routing choice owned by the deployment. Amendment 9 gives it: one app handles an arrival, and others may observe it.
 
 Rejected: apps may replace platform parts as Fiber extensions do. Most flexible, but installing an app could then weaken approvals, and two apps replacing the same part conflict.
 
@@ -85,7 +85,7 @@ Tested against an enterprise factory reading Jira, and a family whose data is sp
 1. The platform rarely holds the main copy. It holds its own work state (board, threads, asks, decisions), records with no other home, and caches the data policy allows. Everything else is a source.
 2. When a source is the system of record (a Jira issue), the platform's copy is a view of it plus the platform's own state, and changes go back through the source as actions under the rules.
 3. A shared store is one interface over several backends (one adult's contacts in Google, the other's in iCloud) and merges duplicates. Some sources can run only on a person's device (a signed-in Mac or iPhone), so connectors may run there (machines, aakshintala/fiber#5744).
-4. A run reaches a source either as the principal it acts for, with a delegated credential, or as its own bot identity (a Jira bot user, the assistant's own email address, a GitHub App). The profile chooses per action; the default is the principal's credential for reading their own data and the bot for acts others see. On-behalf-of is a person, or the organisation under a standing mandate granted to a role ("may merge green pull requests in these repos, up to $X a week"), which names who approved it and when. A bot's rights in a source never exceed what the run's audience may see. Every outside act records the bot and either the person or the mandate.
+4. A run reaches a source either as the principal it acts for, with a delegated credential, or as its own bot identity (a Jira bot user, the assistant's own email address, a GitHub App). The profile chooses per action; the default is the principal's credential for reading their own data and the bot for acts others see. On-behalf-of is a person, or the organisation under a standing mandate (`people.md`, decision 7) granted to a role ("may merge green pull requests in these repos, up to $X a week"), which names who approved it and when. A bot's rights in a source never exceed what the run's audience may see. Every outside act records the bot and either the person or the mandate.
 5. A model provider is a destination under data policy. A model kind resolves only to providers allowed for the data in the run (run, aakshintala/fiber#5737).
 
 Owed: whether a source is a connector or its own kind of part (packaging); the shared stores' access model (people, aakshintala/fiber#5739; mandates are `people.md`, decision 7); large media (model kinds, aakshintala/fiber#5749).
@@ -125,7 +125,7 @@ Decisions 1 to 8 were tested against an autonomous factory, a hosted service, up
 
 1. Connectors (decision 1). Every connector is sandboxed, not only agent-written ones. It reaches only the network hosts it declares, gets a credential per checked call rather than holding one, and serves one deployment. A person approves the manifest the sandbox enforces, not a description of it. Only a person's own request may start an agent-built connector, never an inbound message.
 2. Settings (decision 2). A setting a rule reads takes that rule's limits: moving it the loose way needs the rule's approvers, is logged as a loosening, and reaches running runs.
-3. Deployments (decision 3). A deployment is one owner, one data policy and one key set. People inside it are kept apart by audiences, as the family's child and guests are. An organisation may nest deployments; whether a nested one inherits its parent's policy, members and provider is a setting on the nesting, on by default. What happens to each audience when a member leaves is the deployment's data policy, built from the platform's primitives (`people.md`, decision 11): kept, given to the leaver as an export, deleted, or deleted after a purpose-scoped review. The member's shares into it end, and anyone may end their own membership. The realtor's business and household are still two deployments: two owners, two policies.
+3. Deployments (decision 3). A deployment is one owner (`people.md`, decision 2), one data policy and one key set. People inside it are kept apart by audiences, as the family's child and guests are. An organisation may nest deployments; whether a nested one inherits its parent's policy, members and provider is a setting on the nesting, on by default. What happens to each audience when a member leaves is the deployment's data policy, built from the platform's primitives (`people.md`, decision 11): kept, given to the leaver as an export, deleted, or deleted after a purpose-scoped review. The member's shares into it end, and anyone may end their own membership. The realtor's business and household are still two deployments: two owners, two policies.
 4. Upgrades (decision 4). An upgrade is a diff. Any new or renamed tool, action or connector act asks a person before it may be used. A person's tightening binds to a stable action id; an upgrade that drops that id is held for the owner.
 5. Approvers (decision 5). A rule's approver may be a person, a check (CI is green) or another role's verdict under a named mandate. Asks under a mandate go to the mandate's named owner. Rules may be marked as law (fair housing). Turning the check off leaves law-marked rules on; removing the mark is a separate act by the deployment's owner, and recorded.
 6. Where rules are judged (decision 5; agreed with the run chapter). A rule is classed by the data it needs:
@@ -147,3 +147,7 @@ Decisions 1 to 8 were tested against an autonomous factory, a hosted service, up
 11. Connectors at scale (amendment 1). The rule is that a connector never crosses deployments. One process per deployment is one way to hold it; a connector shared by many deployments must isolate each call instead.
 12. Delegated acts (decision 1). The guarantee covers every act a run takes or delegates. A game engine that makes real-time model calls outside any run acts under a budget lease and content rules a run granted; it is not an unchecked exception.
 13. Setting scope (decision 2). A setting's scope may be any kind of work ("this series"), as well as the deployment, an audience or a person.
+
+## Open
+
+- The factory written as an app, which this chapter's question names as the proof: whether and when Yard is written as a Fiber app. Coordination decision 9 covers how coordination moves from Yard into Fiber, and `client.md` decision 1 makes Yard's client the first built from the kit; neither says Yard itself becomes a Fiber app.
