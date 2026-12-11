@@ -164,7 +164,7 @@ Rejected: any of these as policy that an app or a deployment sets. An app's auth
 
 ## The inbox (#5750)
 
-**What is a person's inbox?** It is the one place where everything addressed to a person lands, from every app and every role:
+**What is a person's inbox?** Within a deployment (decision 4), it is the one place where everything addressed to a person lands, from every app and every role:
 - things to decide (questions, approvals, permission asks);
 - things to read (reports, research findings);
 - threads where someone is waiting on them;
