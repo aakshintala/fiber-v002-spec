@@ -105,7 +105,7 @@ A member may be a run. A run started to answer one request (`run.md`, decision 1
 
 When work involves an outsider, the agent opens two threads together, joined by the piece of work: one the outsider is in, and an internal one without them. The realtor's notes on a lead go in the internal thread, and the read rule keeps them from the lead. No per-post setting exists to get wrong.
 
-An agent drafting a reply in the outsider's thread may read the internal one. Anything it carries across is a widening, so it needs a release by the person whose content it is (`people.md`, decision 13). An app may show both threads side by side, so the realtor still has one screen per lead.
+A reply that draws on the internal thread is drafted by a run in the internal thread, which may read it. A run in the outsider's thread never reads the internal one, because the internal thread's audience does not include the outsider's (`run.md`, decision 8). The person whose content it is releases the drafted text into the outsider's thread (`people.md`, decisions 5 and 13). An app may show both threads side by side, so the realtor still has one screen per lead.
 
 Rejected: a per-post audience inside one thread, as Front's and Zendesk's internal notes do. Everything stays in one place, but every post carries a visibility, and one wrong choice sends an internal note to the outsider.
 
