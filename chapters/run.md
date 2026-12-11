@@ -213,12 +213,14 @@ Decision 11 keeps compaction in the runtime. The idea is to treat it like the re
 
 - For: how a run rebuilds its context from the log is the part most likely to change as models change. Named in the record, a method can be swapped per app and compared on the same work, and a run's log says which one shaped its context.
 - Against: one more field every record carries, and a method that drops the wrong thing loses context silently. The reviewer has a check against that; compaction has none yet.
-- To settle: what the runtime guarantees whatever the method (for example, that asks, grants and the work's agreement always survive compaction).
+- Already in Fiber: a `before_compaction` hook lets an extension write the summary, and `compaction_completed` names the extension. The swap point exists; only the start-record field is new.
+- A concrete guarantee, whatever the method: compaction never edits the log, and asks, grants, the work's agreement and the last message from a person always survive into the rebuilt context. A method that drops any of them fails the compaction, and the runtime falls back to its default.
+- To settle: whether that guarantee is the right set.
 
-### D. A crashed connector is not retried until its configuration changes
+### D. A crashed connector has a restart budget
 
-`app.md`, decision 1 supervises each connector as its own process. The idea adds one rule: a connector that fails is not restarted against the same configuration; it stays failed, and says so, until its configuration or its package changes.
+`app.md`, decision 1 supervises each connector as its own process. The idea adds a restart budget: a connector that fails is restarted with backoff, up to a fixed count within a window. Past that, it is held as failed until its configuration or its package changes, and the person is told which.
 
 - For: a retry against an unchanged configuration usually fails the same way, and a restart loop hides the failure from the person who can fix it.
-- Against: some failures are passing (a network blip, a host restart). A rule with no retry at all turns each of those into a person's job.
-- To settle: whether one quick retry comes first, and how a passing failure is told from one that will repeat.
+- Against: a budget is a number to pick, and a connector that fails slowly can spend it over hours.
+- To settle: the count and the window.
