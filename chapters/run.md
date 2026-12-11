@@ -88,7 +88,7 @@ Every tool call passes the same steps, in order, and the first that decides wins
 
 The log records each decision with what decided it: the rule, the grant and its lease, the reviewer and its reason, or the answer and its provenance (decision 6). Fiber logs this today as `permission_resolved` with `decided_by`. The shape stays, and grows the new deciders.
 
-The runtime has no "check off" switch (`people.md`, Q4). Turning the check off is loosening rules, and the platform resolves the result. The record carries the rules still on for this run, and law-marked rules are always among them. When the run's principal or audience falls in a check-off scope, that scope is a standing grant like any other: it arrives as a lease, decides at step 2, and ends when its lease expires or is revoked. Rule changes during the run arrive as logged events and apply from the next call (`app.md`, decision 8). Every decision in the log names the rule or grant that made it, so a call allowed under a check-off scope says so.
+The runtime has no "check off" switch (`people.md`, decision 6). Turning the check off is loosening rules, and the platform resolves the result. The record carries the rules still on for this run, and law-marked rules are always among them. When the run's principal or audience falls in a check-off scope, that scope is a standing grant like any other: it arrives as a lease, decides at step 2, and ends when its lease expires or is revoked. Rule changes during the run arrive as logged events and apply from the next call (`app.md`, decision 8). Every decision in the log names the rule or grant that made it, so a call allowed under a check-off scope says so.
 
 Rejected: the reviewer before grants. A grant is the person's own yes given in advance, and asking a model to second-guess it adds cost and false blocks for nothing.
 
@@ -102,7 +102,7 @@ When the check reaches an ask, the runtime writes an ask event and the run waits
 
 Rules about how an answer came ("a spoken yes counts only below an amount") are local rules, judged by the runtime on this provenance. A person's edit replaces the call's arguments. The edited call goes through step 1 again, and the answering approver must be able to approve it: an edit is allowed only within what that person could have approved for the edited call, under the rules and their own powers, not the run's grants. So a person can't edit a call past a law-marked rule, or raise an amount above their own limit. It doesn't go through the reviewer: the person has seen it. The log keeps both versions and the account that edited them.
 
-An ask may carry an expiry the profile sets. An expired ask is never a yes: the act doesn't happen, and the log records the ask as expired, not as a refusal. The runtime sees only platform asks. An app's own asks are opaque to it (`working/people-frontier.md`, round two, Q1), and the app decides what their expiry means.
+An ask may carry an expiry the profile sets. An expired ask is never a yes: the act doesn't happen, and the log records the ask as expired, not as a refusal. The runtime sees only platform asks. An app's own asks are opaque to it (`people.md`, decision 13), and the app decides what their expiry means.
 
 Rejected: answers as plain yes or no, with who answered left to the platform. The run's log is the audit record, and "who approved this payment" must be answerable from it alone.
 
@@ -118,7 +118,7 @@ Rejected: content inline in the log, as Fiber writes it today. It's simpler, but
 
 ### 8. Memory: stamped at write, filtered at read
 
-Every memory item carries the audience of the run that wrote it, stamped at write and never edited (`people.md`, Q3).
+Every memory item carries the audience of the run that wrote it, stamped at write and never edited (`people.md`, decision 5).
 
 The record carries the run's read set, resolved by the platform at start: the audiences whose items this run may read. That means every audience the principal may read that includes the run's audience, plus those readable by it under a rule the app records. The platform provides that rule as a primitive and sets none itself; a parent reading a child's audience is a developer example. The runtime needs no audience graph of its own. Because the record is fixed, a change in who may read what ends the run (`app.md`, amendment 8).
 

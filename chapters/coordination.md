@@ -8,7 +8,7 @@ Fiber ticket: aakshintala/fiber#5740. Written by design.
 
 ## Premises
 
-1. Agents are co-workers, not errand runners. A standing agent works for the business or household under a mandate (`people.md`, round one Q5), mostly in the background, and most runs start without a person typing. It is a member of the threads it works in, as a person is.
+1. Agents are co-workers, not errand runners. A standing agent works for the business or household under a mandate (`people.md`, decision 7), mostly in the background, and most runs start without a person typing. It is a member of the threads it works in, as a person is.
 2. The thread is where work happens. A piece of work is optional structure on a thread: the household rarely files one; Yard and a team do.
 3. The starting set of primitives is what Yard proves, plus two the four apps need (premise 8):
    - pieces of work, whose kinds declare steps (an app's pipeline);
@@ -55,7 +55,7 @@ Rejected:
 
 ### 2. Work is owned, as in an organisation
 
-A deployment is run like an organisation. Its members are people and agent roles. Each role has a charter and reports to someone, a person or another role: in Yard, three roles report to the owner; in a team, many roles (performance, service health, roll-out, one per technical area); in a household, perhaps one assistant per person, each reporting to its person and working with everyone. Reporting to someone is the mandate's named owner (`people.md`, round one Q5), who answers the role's asks. Roles set up and run pipelines, whose steps are staffed by other agents.
+A deployment is run like an organisation. Its members are people and agent roles. Each role has a charter and reports to someone, a person or another role: in Yard, three roles report to the owner; in a team, many roles (performance, service health, roll-out, one per technical area); in a household, perhaps one assistant per person, each reporting to its person and working with everyone. Reporting to someone is the mandate's named owner (`people.md`, decision 7), who answers the role's asks. Roles set up and run pipelines, whose steps are staffed by other agents.
 
 Every piece of work has one owner at a time: a member (a person or a role) or a team. A team is a named group of members that owns work together, such as the builders or the reviewers at one step of a pipeline. How a team shares out work among its members is the team's own business. A change of owner is a recorded handoff. A step of a pipeline names its default owner. Work with no owner shows as unowned. If it stays unowned past a set time, a date trigger (decision 1) goes to whoever the pipeline's owner names.
 
@@ -69,7 +69,7 @@ Rejected:
 
 An app ships its starting pipelines. A pipeline is then deployment data. A role whose mandate covers a pipeline changes it while the deployment runs: it adds or removes steps, changes who staffs a step, and changes a step's settings. Each change is recorded.
 
-A change that adds a step or staff, or tightens a check, goes through on the role's mandate. A change that removes or weakens a check, review or approval loosens a rule (run.md D5), so it needs that rule's approvers. A rule's approvers may include a role. A person who wants a role to loosen rules within its own area names it among the approvers, and so hands that power to the role. A change that moves who answers an ask still needs the account the ask is addressed to (`people.md`, premise 2).
+A change that adds a step or staff, or tightens a check, goes through on the role's mandate. A change that removes or weakens a check, review or approval loosens a rule (run.md D5), so it needs that rule's approvers. A rule's approvers may include a role. A person who wants a role to loosen rules within its own area names it among the approvers, and so hands that power to the role. A change that moves who answers an ask still needs the account the ask is addressed to (`people.md`, decision 2).
 
 For most people who use an app, pipelines are invisible. An agent sets them up and runs them on the person's behalf, and the person sees only what is being handled for them (decision 4).
 
@@ -99,13 +99,13 @@ Rejected:
 
 ### 5. A thread's members are its audience
 
-Everyone in a thread sees everything posted in it. A thread's members, people, agents and contacts, are its audience (`people.md`, premise 3), and a post has no audience of its own. A remark that some members must not see goes in a separate thread with a narrower audience.
+Everyone in a thread sees everything posted in it. A thread's members, people, agents and contacts, are its audience (`people.md`, decision 5), and a post has no audience of its own. A remark that some members must not see goes in a separate thread with a narrower audience.
 
 A member may be a run. A run started to answer one request (`run.md`, decision 12) is a member of its request thread in its own right, so its post there is a post by another member even when both runs act for the same agent. A thread a run opens has an audience no wider than that run's own (`run.md`, decision 2).
 
 When work involves an outsider, the agent opens two threads together, joined by the piece of work: one the outsider is in, and an internal one without them. The realtor's notes on a lead go in the internal thread, and the read rule keeps them from the lead. No per-post setting exists to get wrong.
 
-An agent drafting a reply in the outsider's thread may read the internal one. Anything it carries across is a widening, so it needs a release by the person whose content it is (`people.md`, framework guarantees). An app may show both threads side by side, so the realtor still has one screen per lead.
+An agent drafting a reply in the outsider's thread may read the internal one. Anything it carries across is a widening, so it needs a release by the person whose content it is (`people.md`, decision 13). An app may show both threads side by side, so the realtor still has one screen per lead.
 
 Rejected: a per-post audience inside one thread, as Front's and Zendesk's internal notes do. Everything stays in one place, but every post carries a visibility, and one wrong choice sends an internal note to the outsider.
 
@@ -126,7 +126,7 @@ Rejected: decisions as ordinary posts, found by search. This adds no primitive, 
 ### 7. The rest of the starting set
 
 - **Post-only-if-unchanged.** A post or an act is refused if the thread or piece of work it depends on changed since the agent last read it. This is a correctness rule and is general.
-- **An ask is the platform's** (`people.md`, round two Q1). Coordination adds no other kind of request to a person.
+- **An ask is the platform's** (`reach.md` decision 2). Coordination adds no other kind of request to a person.
 - **Schedules and date wakes** are decision 1's schedule trigger.
 - **Conflicting mandates** (premise 4). When two mandates disagree about one act, the act is held and both mandates' owners are asked. This follows from the fail-closed guarantee. A deployment may set an order between mandates ("the security freeze wins over merges"). That order is a rule with approvers, so it cannot be loosened silently.
 
@@ -138,14 +138,14 @@ Work between two deployments, such as a carpool between two households, a purcha
 - **A share across deployments.** This is the one primitive.
   - One side hosts a thread or a piece of work and holds its data under its own policy. It invites the other side's people or agents as guests.
   - A guest posts and edits within what the host grants. A guest's edit is a write to the host's object, but it is never an approval and never a loosening, as for contacts.
-  - The host side's rules decide who may create and revoke a share. The guest side's rules decide who may join one. On the guest side, anything that goes into the share is a release (`people.md`, framework guarantees).
+  - The host side's rules decide who may create and revoke a share. The guest side's rules decide who may join one. On the guest side, anything that goes into the share is a release (`people.md`, decision 13).
   - Each guest side keeps its own copy, in its own log, of everything it saw and sent. Leaving or being removed costs it no record, and a dispute ("you said Tuesdays") can be settled from either side's log.
 
 From `working/two-owners.md`, the other gaps are settled as follows:
 - **The thread with two halves (gap 3):** decision 5.
 - **An outside request is never an approval (gap 4):** contacts.
 - **Sharing the fewest fields (gap 5):** a release, with standing grants per counterpart.
-- **Consent (gap 6):** a framework guarantee.
+- **Consent (gap 6):** a framework guarantee (`people.md`, decision 13).
 - **Payment requests (gap 7):** this side's connector pays after this side's approval, and signs outside the run.
 - **Disputes (gap 10):** the log.
 - **Rate and spend toward a counterpart (gap 11):** the per-stranger caps.

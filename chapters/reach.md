@@ -38,7 +38,7 @@ Rejected: the screen and ask formats both on the platform's side, as HTML is to 
 
 ### 3. People outside a deployment are reached through connectors
 
-A person with no account in the deployment, such as a realtor's lead or client, is reached on a channel they already use: email, SMS or a chat service. A connector sends on that channel and carries a reply back in as a post, under the same rules as any post. Who such a person is, as a contact, is the people chapter's.
+A person with no account in the deployment, such as a realtor's lead or client, is reached on a channel they already use: email, SMS or a chat service. A connector sends on that channel and carries a reply back in as a post, under the same rules as any post. Who such a person is, as a contact, is `people.md` decision 8.
 
 A portal for outsiders, a web page a realtor's clients sign in to, is a program a developer may build on the platform's API. It is outside Fiber.
 
