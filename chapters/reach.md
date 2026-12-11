@@ -13,7 +13,7 @@ Fiber ticket: aakshintala/fiber#5741. Written by design.
 
 The client is the program a person opens: on the web, on a phone, in a terminal. It is a part of Fiber, a module of its own that uses the platform only through the API. It has no private route: a call the client needs is added to the API first, where any other client can use it too.
 
-The client lives in Fiber's repository in v0.0.2, released with it. One repository means an API change and its client change land together, with no compatibility matrix to keep. It becomes its own project when that buys something concrete: faster or cheaper CI, a second client, or a release pace of its own. Because the client already uses only the API, the split is a move of files.
+The client kit lives in Fiber's repository in v0.0.2, released with it (`client.md` decision 1). One repository means an API change and the kit's change land together. Each app's client program is built from the kit and lives with its app. The kit becomes its own project when that buys something concrete: faster or cheaper CI, or a release pace of its own. Because the kit already uses only the API, the split is a move of files.
 
 How the build holds the client to the API is Fiber's build design (surveyor).
 
@@ -27,18 +27,18 @@ The platform defines what runs and people say to each other: runs, threads, post
 
 An ask is the request a run makes of a person. It is the platform's because a run stops on it and resumes on its answer, and the permission check reads that answer. The platform fixes its kind (a question, an approval, a permission, a sign-in), its fields and options, who may answer, when it expires, and the answer's shape. MCP defines its elicitation the same way, a schema and no appearance, and an ask is carried to an MCP tool as an elicitation where one applies. The word is "ask", not "card": a card is one way a client may draw it.
 
-Screens are the client's (`client.md`). The catalogue of parts a screen is made from, its sandboxed escape hatch (`app.md` decision 4), and how an ask is drawn all belong to the client module. So an app has two halves: what the platform hosts (kinds of work, roles, rules, connectors, settings, data) and its screens, which are in its own client program, built from the client kit (`client.md` decision 1).
+Screens are the client's (`client.md`). The parts a screen is made from and how an ask is drawn belong to the client module. So an app has two halves: what the platform hosts (kinds of work, roles, rules, connectors, settings, data) and its screens, which are in its own client program, built from the client kit (`client.md` decision 1).
 
 Consequences:
 - An app's screens live in that app's client. Whether the web, phone and terminal programs share one screen format is the client's decision.
 - A client that draws an ask misleadingly cannot make it pass: the platform checks every answer against who may give it. It can only present it badly.
 - Fiber is the runtime, the platform and the client. An app is built on the platform, and its client is built from the client kit.
 
-Rejected: the screen and ask formats both on the platform's side, as HTML is to browsers, so any client could draw any app. It solves for several clients, which nothing in v0.0.2 has, and it puts a user interface format inside the platform.
+Rejected: the screen and ask formats both on the platform's side, as HTML is to browsers, so any client could draw any app. v0.0.2 does not need that, because each app's client draws its own screens (`client.md` decision 1), and it puts a user interface format inside the platform.
 
 ### 3. People outside a deployment are reached through connectors
 
-A person with no account in the deployment, such as a realtor's lead or client, is reached on a channel they already use: email, SMS or a chat service. A connector sends on that channel and carries a reply back in as a post, under the same rules as any post. Who such a person is, as a contact, is the people chapter's.
+A person with no account in the deployment, such as a realtor's lead or client, is reached on a channel they already use: email, SMS or a chat service. A connector sends on that channel and carries a reply back in as a post, under the same rules as any post. Who such a person is, as a contact, is `people.md` decision 8.
 
 A portal for outsiders, a web page a realtor's clients sign in to, is a program a developer may build on the platform's API. It is outside Fiber.
 
@@ -46,7 +46,7 @@ Rejected: outsiders get accounts and use the client. Every lead would need a sig
 
 ### 4. The platform decides who is told; connectors deliver
 
-When something needs a person (an ask addressed to them, a thread waiting on them, a reminder), the platform decides whether, when and how urgently they are told. It applies the person's settings: quiet hours, urgency, a reminder when an ask goes unanswered, and moving to another channel after a time. It records each notice and what became of its delivery. A notice carries only what the person's audience may see.
+When something needs a person (an ask addressed to them, a thread waiting on them, a reminder), the platform decides whether, when and how urgently they are told. It applies the person's settings: quiet hours, urgency, a reminder when an ask goes unanswered, and moving to another channel after a time. It records each notice and what became of its delivery. A notice carries only what the person may see.
 
 Delivery is done by connectors. Push to the person's devices is a server-side connector the client module ships (`client.md` decision 3); email, SMS and chat are connectors of their own, the ones decision 3 uses. With no delivery installed, a notice still waits in the person's inbox.
 
