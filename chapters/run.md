@@ -187,6 +187,22 @@ Open: what a started run's cost, log and history trace through: the piece of wor
 
 Rejected: subagents as their own mechanism, with a parent tree, as v0.0.1's delegates are. A tree gives a depth limit and stop-with-parent for free. It also needs a second way to start a run, a second way to return a result and a second way to wake, beside the board's. The budget lease already limits runaway starting, and ending is the runtime's in both designs.
 
+### What ADR 0012's gap list became
+
+| Gap | Where it is answered |
+|---|---|
+| Rules set at start, including the reviewer | `app.md` D8; here, decisions 2, 5 and 11 |
+| Picked tools and standing prompt | `app.md` D8; here, decision 11 |
+| A versioned protocol | Record version, decision 2; the promise is aakshintala/fiber#5745 |
+| Long-running steered sessions | Decisions 1, 3 and 7 |
+| A no-progress limit | Decision 4, as a replaceable policy that holds and asks |
+| Grants scoped by arguments | Decision 5 |
+| An answer with edited arguments | Decision 6 |
+| An answer records who gave it | Decision 6 |
+| Memory scoped by audience | Decision 8, replacing the gap list's one store per audience |
+
+Owed elsewhere: the protocol's version promise (aakshintala/fiber#5745); isolation choices and where runs execute (aakshintala/fiber#5744); how many runs a machine holds, and how a supervisor finds lost ones (aakshintala/fiber#5746); how a model kind resolves and what non-chat output looks like in the log (aakshintala/fiber#5749); the credential broker's own design (platform, with people, aakshintala/fiber#5739).
+
 ## Input to discuss
 
 Not decisions. Two ideas from `research/harness-plugins-2026-12.md`.
@@ -206,19 +222,3 @@ Decision 11 keeps compaction in the runtime. The idea is to treat it like the re
 - For: a retry against an unchanged configuration usually fails the same way, and a restart loop hides the failure from the person who can fix it.
 - Against: some failures are passing (a network blip, a host restart). A rule with no retry at all turns each of those into a person's job.
 - To settle: whether one quick retry comes first, and how a passing failure is told from one that will repeat.
-
-### What ADR 0012's gap list became
-
-| Gap | Where it is answered |
-|---|---|
-| Rules set at start, including the reviewer | `app.md` D8; here, decisions 2, 5 and 11 |
-| Picked tools and standing prompt | `app.md` D8; here, decision 11 |
-| A versioned protocol | Record version, decision 2; the promise is aakshintala/fiber#5745 |
-| Long-running steered sessions | Decisions 1, 3 and 7 |
-| A no-progress limit | Decision 4, as a replaceable policy that holds and asks |
-| Grants scoped by arguments | Decision 5 |
-| An answer with edited arguments | Decision 6 |
-| An answer records who gave it | Decision 6 |
-| Memory scoped by audience | Decision 8, replacing the gap list's one store per audience |
-
-Owed elsewhere: the protocol's version promise (aakshintala/fiber#5745); isolation choices and where runs execute (aakshintala/fiber#5744); how many runs a machine holds, and how a supervisor finds lost ones (aakshintala/fiber#5746); how a model kind resolves and what non-chat output looks like in the log (aakshintala/fiber#5749); the credential broker's own design (platform, with people, aakshintala/fiber#5739).
