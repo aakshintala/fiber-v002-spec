@@ -34,10 +34,12 @@ The platform decides who is told about what, and when (`reach.md` decision 4). T
 
 Why with the client and not the platform: a push key belongs to one published phone app, so the platform cannot hold it without being tied to one client.
 
+Rejected: the platform delivers push itself, holding the push keys (`reach.md` decision 4). Delivery code and the phone app's keys would sit inside the platform.
+
 ## Open
 
 - One program that every person installs, in which an app is not a build but screens described as data, written and changed by a person or their agent. It would be a third program built from the kit, whose parts are what such a screen is composed from. It fits a product where agents do the work, needs one install and one set of push keys, and makes a small app cost almost nothing. It needs a screen format rich enough for the factory's pages and simple enough for an agent to write correctly, and an answer to a generated screen that misleads. It is revisited once both reference apps run, because their screens are the evidence the format would be designed from. Until then, a kit part is kept describable as data where that costs nothing.
-- Which parts are in the kit at first, and how an app changes one: whether an app takes the kit's inbox as it is or reshapes it.
+- How an app changes a kit part: whether an app takes the kit's inbox as it is or reshapes it.
 - The phone, the web and the terminal: one program or three per app, and whether they share one screen format.
 - How Fiber's existing TUI and its extension-owned views and overlays (#4833, #5637) relate to the kit.
 - Showing several deployments together, labelled by where each item came from (`app.md` decision 3), and the compliance limits on it. With a program per app, nothing holds two apps' inboxes together: either a person opens each app, or the kit's inbox also runs on its own.
