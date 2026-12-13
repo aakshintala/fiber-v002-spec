@@ -205,7 +205,7 @@ Owed elsewhere: the protocol's version promise (aakshintala/fiber#5745); isolati
 
 ## Input to discuss
 
-Not decisions. Two ideas from `research/harness-plugins-2026-12.md`.
+Not decisions. C and D come from `research/harness-plugins-2026-12.md`; E came up on the board, 2026-12-13.
 
 ### C. The compaction method is named in the start record
 
@@ -224,3 +224,14 @@ Decision 11 keeps compaction in the runtime. The idea is to treat it like the re
 - For: a retry against an unchanged configuration usually fails the same way, and a restart loop hides the failure from the person who can fix it.
 - Against: a budget is a number to pick, and a connector that fails slowly can spend it over hours.
 - To settle: the count and the window.
+
+### E. Decision points behind one seam, logged so a small policy can fill them
+
+A run keeps reaching small decisions: a step failed, so retry, fix or escalate; a question came up, so who gets it; a result came back, so go on or check again. Today each is either a fixed rule or a whole model turn. Decision 4 already makes one of them, whether a run is stuck, a policy the profile names. The idea generalises that.
+
+- Each decision point is named and has a fixed list of actions. A rule, a small tuned model or an agent turn can fill it, and the profile says which.
+- Every decision is logged with the state it saw, the action chosen and, once known, how it turned out. Decision 7's log holds the choice today; this adds the state and the outcome. Those records are what a small policy would be trained and scored on.
+- A new filler starts in shadow: it chooses beside the current one, its choice is only logged, and it takes over once the person with the authority agrees from the record.
+- For: the decisions that recur most are the cheapest to hand to a small model, and the record that trains it also lets a person audit why a run did what it did.
+- Against: naming every decision point fixes their shape early, and logging the state for each one grows the log.
+- To settle: which decision points to name first, and how much state each logs.
