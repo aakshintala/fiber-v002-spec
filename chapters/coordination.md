@@ -42,7 +42,7 @@ The same triggers wake a run waiting on an outside event (`run.md`, decision 3),
 - `all`: the run wakes once, when every named thread holds a post by another member that the run has not read;
 - `first`: the run wakes at the first such post. The other threads stay threads it is a member of, so a later post in one is an ordinary post trigger.
 
-A wait on one thread is either setting. The wait may carry a date, which is the schedule trigger: at the date the run wakes with whatever has arrived, and is told which threads have not replied. A wait with no date is allowed, because waiting on a person has no deadline. Time spent waiting never counts against the progress policy (`run.md`, decision 4).
+A wait on one thread is either setting. The wait may carry a date, which is the schedule trigger: at the date the run wakes with whatever has arrived, and is told which threads have not replied. A wait with no date is allowed, because waiting on a person has no deadline. Time spent waiting never counts against the progress policy (`run.md`, decision 4). What keeps a dateless wait from being forgotten is that it is seen: it shows as open in the inbox of each person it waits on (`people.md`, decision 4) until they reply or the run stops waiting.
 
 A thread whose other member is a run can fall silent for good: that run may fail or be stopped before it posts. When a run that is a member of a thread ends without having posted there, the runtime posts its end in the thread, with the state and the reason. That is a post by another member, so the waiting run wakes by the rule above, and no new kind of trigger is needed.
 
