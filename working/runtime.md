@@ -16,6 +16,7 @@ The program can be yard, the terminal or a short script. Fiber doesn't need to k
 
 - **There are two ways in, over one session crate.** The hub suits work on a computer, and work started through it carries on after the program closes. The library runs a session inside the program, for a program that wants to run the loop itself with its own tools, or that can't afford the extra step to the hub.
 - **Fiber2 is for any kind of model, live ones included.**
+- **The library offers a Rust API and an experimental C API at first.** Other languages can go through C. Neither promises compatibility yet.
 - **The hub's API changes for Fiber2.** v0.0.1's is built around coding-agent sessions.
 - **The coding commands stay in the hub, as their own group.** Changing things on a computer is useful well beyond code, so this page calls the group "computer". Nothing in the other groups depends on it.
 
@@ -29,12 +30,14 @@ The program can be yard, the terminal or a short script. Fiber doesn't need to k
 - Each model declares what it takes in, what it gives out, and whether it answers at once or takes minutes.
 - Images, audio and video are stored beside the log, which points to them.
 - A live call is a third way for a single call to run: it stays open, with input and output flowing at once ("Live models" below).
-- The library is Rust first. Its API passes plain data, so that a C interface, and other languages through it, can follow.
+- The library's API passes plain data, which keeps the C API thin.
 - Code mode is the default for an agent with no computer, and each tool declares its effects ("Checking a script before it runs" below).
 - For an agent, the computer group can come down to a folder and a shell, or a folder and code the model writes to call its tools. A further tool, such as a separate edit tool, is added only if it measurably helps. The set is chosen per model, because smaller models may still do better with more tools. The TUI's own commands, such as file search, are separate from the agent's tools.
 - A program can supply tools of its own. When an agent calls one and the program isn't connected, the work waits until it is, up to a time limit the program sets.
 - A call can take an earlier call's result as input by naming it, without the program fetching the file and sending it back.
 - A single call doesn't get a process of its own.
+- Through the hub, each agent keeps its own process, as in v0.0.1, and single calls share one worker process apart from the hub. In the library, everything runs in the program's process, except the commands an agent runs.
+- An agent can start with none of Fiber's own tools. aakshintala/fiber#6542 adds that switch to v0.0.1. It leaves out one case Fiber2 needs: a tool hidden from the model that a code mode script can still call.
 
 ## Open
 
