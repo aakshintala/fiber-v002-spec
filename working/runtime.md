@@ -45,8 +45,7 @@ The program can be yard, the terminal or a short script. Fiber doesn't need to k
 - A program can supply tools of its own. When an agent calls one and the program isn't connected, the work waits until it is, up to a time limit the program sets.
 - Every tool, whether Fiber's own, the program's, an extension's or an MCP server's, reaches the agent the same way ("MCP and code mode" below).
 - A call can take an earlier call's result as input by naming it, without the program fetching the file and sending it back.
-- A single call doesn't get a process of its own.
-- Single calls started through the hub share one worker process apart from it. In the library, everything runs in the program's process, except the commands an agent runs.
+- A single call started through the hub gets its own process, as an agent does ("A process for each single call" below). In the library, everything runs in the program's process, except the commands an agent runs.
 - An agent can start with none of Fiber's own tools. aakshintala/fiber#6542 adds that switch to v0.0.1. It also covers script-only tools: hidden from the model, still callable from a code mode script.
 
 ## Open
@@ -118,6 +117,19 @@ Changing a result is a new call that takes the earlier result as input. Some pro
 Generating, judging and trying again is a loop around calls. A model leading it makes it an agent.
 
 Live models fit none of these rows; the next section covers them.
+
+### A process for each single call
+
+Proposed, replacing an earlier idea that single calls share one worker process.
+
+- **For:** one rule for all work. A crash or a stuck call ends that call only, and there is no second kind of process to build and look after.
+- **Against:** each call pays for a start and some memory, and can't reuse another call's open connection to the provider. v0.0.1's CI holds a session's start, without the hub, to 20 ms, and an idle session has about 3 MiB of its own. A single call should need no more than a session, but that isn't measured, and neither is the lost connection reuse.
+- **Rejected: one shared worker.** It saves those costs, but a crash interrupts every call in it.
+- **Rejected: inside the hub.** It is the least to build, but a crash there cuts every program's connection.
+
+Sharing can be added later without changing the hub's API, if measuring shows it is needed. A program that makes many calls a second uses the library.
+
+The 20 ms is from aakshintala/fiber `a6d230be0980`, `docs/performance.md`, "Budgets" (Linux x86_64).
 
 ## Live models
 
@@ -316,7 +328,7 @@ The three groups hold: every use lands in one. Five things were missing or wrong
 1. **The program's own tools.** In the game and in CAD, the agent acts through the program ("open the gate", "round this edge"). When the program closes, those tools go with it, so work can carry on only until it needs one.
 2. **Results that feed other calls.** A video is dozens of calls, each using files from earlier ones. A restart must not pay again for the clips already made.
 3. **Live is wider than voice.** A game drawn frame by frame by a world model needs the same open, two-way call ("Live models" above).
-4. **Many small, quick calls.** Game characters may need several replies a second. v0.0.1 gives each session its own process, which is too heavy for one short call.
+4. **Many small, quick calls.** Game characters may need several replies a second. A program like this embeds the library, which starts no process for a call ("A process for each single call" above).
 5. **More kinds of file.** 3D shapes go in and out as well as text, images, audio and video. Fiber should carry a file's type without having to understand it.
 
 ## Service, library, or both
