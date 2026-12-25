@@ -12,11 +12,11 @@ The program can be yard, the terminal or a short script. Fiber doesn't need to k
 
 - **Work is one of two kinds.** An agent, where a model leads and uses tools, or a single model call with no agent, such as transcribing a file.
 - **The runtime doesn't depend on the platform.** No message board, inbox, household or app is needed to run work.
-- **Fiber is a service only, and work carries on when the program closes.** A small client starts the service when it's needed. There is no public library until a program needs one. The reasons are below.
 - **Fiber's `main` crate is split as Fiber2 is built, not before.** Session code gets its own crate, apart from commands and terminal code. New session code starts there, and each old piece moves when it is reworked.
 
 ## Proposed, not settled
 
+- Fiber is a service only, and work carries on when the program closes. A small client starts the service when it's needed. There is no public library until a program needs one. The reasons are below.
 - Limits, the log and cost work the same for both kinds of work.
 - The basic unit is a piece of work, not an agent session. An agent session is one kind of it.
 - An agent gets help by handing Fiber more work, the way a program does. This would replace `run.md` decision 12, which goes through the platform's board.
@@ -33,7 +33,9 @@ The program can be yard, the terminal or a short script. Fiber doesn't need to k
 
 ## Service, library, or both
 
-As a service, Fiber runs as its own process and work carries on when the program that started it goes away. As a library, Fiber runs inside the program, and the work stops when the program does; it can resume later from the log.
+"Service" here means Fiber's background processes: the hub, which programs connect to, and the session processes it starts. The commands and the terminal are not part of it; they are programs that use it.
+
+As a service, Fiber runs apart from the program, and work carries on when the program that started it goes away. As a library, Fiber runs inside the program, and the work stops when the program does; it can resume later from the log.
 
 | | For | Against |
 |---|---|---|
@@ -57,4 +59,4 @@ Who would embed it:
 | A desktop app that ships as one download | No. It can carry the `fiber` program inside it. |
 | An app's own tests | No. They can start a service with fake models. |
 
-So: a service only, with a small client that starts it when needed. No public library until an app with a model on the phone, or something like it, is really wanted. Code that assembles and runs work stays out of the command-line crate, so a library remains possible later.
+Proposed: a service only, with a small client that starts it when needed. No public library until an app with a model on the phone, or something like it, is really wanted. Code that assembles and runs work stays out of the command-line crate, so a library remains possible later.
