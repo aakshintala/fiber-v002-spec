@@ -411,7 +411,7 @@ The first three programs make things. These five were picked because they work d
 6. **Effects outside the computer.** The declared effects have no word for sending a message, buying or deleting something in someone's account. Fix: add "acts on an outside account", and let a tool say whether that can be undone.
 7. **Secrets in the log.** Logging everything would keep a password typed into a page, and screenshots of private pages. Fix: the program passes a secret by name, so the model and the log see only the name. The program can also delete a piece of work's log and files. Screenshots can still show private things.
 
-Sources for 5, read 2026-12-25: OpenAI, [batch](https://developers.openai.com/api/docs/guides/batch); Google, [batch](https://ai.google.dev/gemini-api/docs/batch-api). For 1 and 3, v0.0.1: `docs/invocation.md`, "What a caller gets back"; `docs/delegates.md`, "Lifetime".
+Sources for 5, read 2026-12-25: OpenAI, [batch](https://developers.openai.com/api/docs/guides/batch); Google, [batch](https://ai.google.dev/gemini-api/docs/batch-api). For 1 and 3, v0.0.1: `docs/events.md`, "turn_completed"; `docs/delegates.md`, "Lifetime".
 
 ## Service, library, or both
 
