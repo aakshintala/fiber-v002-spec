@@ -20,6 +20,7 @@ The program can be yard, the terminal or a short script. Fiber doesn't need to k
 - **The hub's API changes for Fiber2.** v0.0.1's is built around coding-agent sessions.
 - **The coding commands stay in the hub, as their own group.** Changing things on a computer is useful well beyond code, so this page calls the group "computer". Nothing in the other groups depends on it.
 - **Each agent started through the hub gets its own process,** as in v0.0.1. A crash or a stuck call ends that agent only.
+- **What a restart may repeat:** the four rules in "What a restart may repeat" below. Live calls are not covered by them yet.
 
 ## Proposed, not settled
 
@@ -46,7 +47,7 @@ The program can be yard, the terminal or a short script. Fiber doesn't need to k
 - Where the runtime runs, and what isolates one piece of work from another beyond a process per agent.
 - What the protocol between a program and Fiber promises.
 - How much work one machine can hold at once.
-- What a restart may repeat: a model call or a tool call that was half done. A proposal is in "What a restart may repeat" below.
+- What happens to a live call when a connection drops or Fiber restarts. A proposal is in "Getting back into a live call" below.
 
 ## The hub's API
 
@@ -105,15 +106,39 @@ Proposed. Input and output flow at the same time for as long as the call is open
 | A call that stays open | The program sends input at any moment and output arrives at any moment. |
 | Sound and video that skip the hub | They go between the program and the model directly, or through the library in the program. Fiber keeps a control connection for tools, limits and the log. OpenAI's live API supports this split: WebRTC carries the audio while a second "sideband" connection receives events, runs tools and steers the same session. |
 | Interruption | When someone talks over the model, the log must keep what was heard, not everything generated. Over a WebSocket, the program has to report how much was played. |
-| Reconnecting | Gemini's live connections last about 10 minutes, and a session carries on over a new one. |
+| Reconnecting | Connections drop, and some providers limit how long one lasts: about 60 minutes on `gemini-live-1` and `gemini-4-live`, about 10 on earlier Gemini conversational live models. See "Getting back into a live call" below. |
 | Tools that don't block | A slow tool runs beside the conversation instead of silencing it. |
 | A cap that works mid-call | Cost grows while the call is open, so Fiber has to be able to end it. |
 
-A live call can't be replayed after a crash. It reconnects if the provider allows it; otherwise a new call starts from the log. The log keeps the events and any transcript, and keeps the sound or video only if the program asks.
+The log keeps the events and any transcript, and keeps the sound or video only if the program asks.
 
 Providers differ in transport and events, so each needs its own adapter. World-model services are the least settled: fal calls its WebRTC route for them experimental. Voice comes first, then world models over the same open call.
 
-Sources, read 2026-12-25: OpenAI, [server controls](https://developers.openai.com/api/docs/guides/realtime-server-controls) and [interruption](https://developers.openai.com/api/docs/guides/realtime-conversations); Google, [live sessions](https://ai.google.dev/gemini-api/docs/live-session) (from a search extract); fal, [WMA](https://fal.ai/docs/documentation/development/wma).
+Sources, read 2026-12-25: OpenAI, [server controls](https://developers.openai.com/api/docs/guides/realtime-server-controls) and [interruption](https://developers.openai.com/api/docs/guides/realtime-conversations); Google, [live sessions](https://ai.google.dev/gemini-api/docs/live-session); fal, [WMA](https://fal.ai/docs/documentation/development/wma).
+
+### Getting back into a live call
+
+Proposed. The words and pictures lost while disconnected can't be replayed, but the conversation can often go on. Fiber tries these in order, and tells the program which one happened:
+
+1. **Rejoin the same session,** if the provider still has it open.
+2. **Continue it in a new session** from what the provider kept, if it kept anything.
+3. **Start a new call** with the conversation so far, taken from the log. The words carry over; the tone of voice and anything the model saw don't.
+
+| What broke | OpenAI (GPT-Live) | Gemini Live |
+|---|---|---|
+| Fiber's control connection only | The sound runs between the program and the model, so Fiber attaches to the same session again. OpenAI replays the last 3 seconds of events. | Its guide describes one connection carrying everything, so this is the next row. |
+| The program's sound or video connection | A new session forked from the stored recording, but only if storing was switched on at the start and the recording was completed. Otherwise step 3. | The same session over a new connection, using a token Fiber saved: up to 2 hours later on `gemini-4-live` and earlier models, 1 hour on `gemini-live-1`. |
+
+What this asks of Fiber:
+
+- Log the session id, and each new resume token, as soon as it arrives.
+- Ignore replayed events it has already logged, by event id, so that a tool isn't run twice. A tool call half done at the crash follows the rule in "What a restart may repeat".
+- Keep storing at the provider off unless the program asks, because it leaves a recording there.
+- After a restart, check the spending cap first. While Fiber is down, a call that is still open keeps costing money and nothing enforces the cap.
+
+Not tested: that an OpenAI session stays open while Fiber's control connection is gone. The guide describes reattaching but doesn't say how long the session waits.
+
+Sources, read 2026-12-25: OpenAI, [server controls](https://developers.openai.com/api/docs/guides/realtime-server-controls) and [live conversations](https://developers.openai.com/api/docs/guides/live-conversations); Google, [live sessions](https://ai.google.dev/gemini-api/docs/live-session).
 
 ## Checking a script before it runs
 
@@ -161,7 +186,7 @@ The rest is mostly program code, which sessions share. So 100 sessions that have
 
 ## What a restart may repeat
 
-Proposed. After a crash, finished work is read from the log and never done again. For work that was half done:
+Settled. After a crash, finished work is read from the log and never done again. For work that was half done:
 
 | Half done | What Fiber does |
 |---|---|
@@ -173,6 +198,8 @@ Proposed. After a crash, finished work is read from the log and never done again
 If Fiber dies after sending a job but before logging its id, the job falls under the third row.
 
 v0.0.1's rule was read at aakshintala/fiber `4222929781146267238f278e5bd7e12aea7285bc` (`docs/events.md`): Fiber re-runs no call a crash left without a result, even one that only reads. The one exception is a call that was waiting on a person, which asks again.
+
+A live call is different: see "Getting back into a live call" above.
 
 ## Tested on paper against three programs
 
