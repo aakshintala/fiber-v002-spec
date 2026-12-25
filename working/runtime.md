@@ -17,23 +17,27 @@ The program can be yard, the terminal or a short script. Fiber doesn't need to k
 - **The hub is the expected way in.** Programs use Fiber through the hub, and work started that way carries on after the program closes.
 - **The session crate has an internal API and can be used without the hub.** That API carries no compatibility promise. It can be standardized later if something needs it.
 - **The hub's API changes for Fiber2.** v0.0.1's is built around coding-agent sessions.
+- **The coding commands stay in the hub, as their own group.** Changing things on a computer is useful well beyond code, so this page calls the group "computer". Nothing in the other groups depends on it.
 
 ## Proposed, not settled
 
-- The hub's API has a small core for any kind of work, with agent and coding commands in groups beside it ("The hub's API" below).
+- The hub's API has a small core for any kind of work, with agent and computer commands in groups beside it ("The hub's API" below).
 - A small client starts the hub when it's needed.
 - Limits, the log and cost work the same for both kinds of work.
 - The basic unit is a piece of work, not an agent session. An agent session is one kind of it.
 - An agent gets help by handing Fiber more work, the way a program does. This would replace `run.md` decision 12, which goes through the platform's board.
 - Each model declares what it takes in, what it gives out, and whether it answers at once or takes minutes.
 - Images, audio and video are stored beside the log, which points to them.
-- Live two-way voice is left until later.
+- Live models, voice or video, are left until later. The core lets a program send input to running work, so that they can be added.
+- For an agent, the computer group can come down to a folder and a shell, or a folder and code the model writes to call its tools. A further tool, such as a separate edit tool, is added only if it measurably helps. The TUI's own commands, such as file search, are separate from the agent's tools.
+- A program can supply tools of its own. When an agent calls one and the program isn't connected, the work waits until it is, up to a time limit the program sets.
+- A call can take an earlier call's result as input by naming it, without the program fetching the file and sending it back.
+- A single call doesn't get a process of its own.
 
 ## Open
 
 - Where the runtime runs, and what isolates one piece of work from another.
 - What the protocol between a program and Fiber promises.
-- Whether the coding commands stay in the hub, as their own group, or leave it.
 - How much work one machine can hold at once.
 - What a restart may repeat: a model call or a tool call that was half done.
 
@@ -49,13 +53,13 @@ Proposed shape:
 
 | Group | Commands | Applies to |
 |---|---|---|
-| Core | Start work, list it, watch it, answer its questions, stop it, fetch its result and files | Every kind of work |
-| Agent | Prompt, steer, compact, rewind, switch model | Agents only |
-| Coding | Workspaces, worktrees, file search, reading and editing files | Programs that work on code, such as the terminal |
+| Core | Start work, list it, watch it, send it input, answer its questions, stop it, fetch its result and files | Every kind of work |
+| Agent | Steer, compact, rewind, switch model | Agents only |
+| Computer | A folder, a shell, worktrees, file search, reading and editing files | Work that changes things on a computer, code included |
 
 A folder becomes an optional part of starting work. Transcribing a recording needs none.
 
-The coding group acts on the hub's machine, which may not be the one the program runs on. A terminal connected to a remote hub needs it there.
+The computer group acts on the hub's machine, which may not be the one the program runs on. A terminal connected to a remote hub needs it there.
 
 ## Three ways to use Fiber
 
@@ -64,10 +68,10 @@ Proposed. Each adds one command group to the one before.
 | Use | Groups | Example |
 |---|---|---|
 | A single model call | Core | Transcribe a voice note |
-| An agent with no code | Core, agent | Make a picture for an invitation, look at it, and try again until it fits the request |
-| A coding agent | Core, agent, coding | What v0.0.1 does |
+| An agent with no computer | Core, agent | Make a picture for an invitation, look at it, and try again until it fits the request |
+| An agent with a computer | Core, agent, computer | What v0.0.1 does for code; assembling a video |
 
-An agent with no code starts with no folder, no shell and no file tools. It has only the tools and models the program hands it.
+An agent with no computer starts with no folder, no shell and no file tools. It has only the tools and models the program hands it.
 
 ## What a single call looks like
 
@@ -83,7 +87,26 @@ Changing a result is a new call that takes the earlier result as input. Some pro
 
 Generating, judging and trying again is a loop around calls. A model leading it makes it an agent.
 
-Live two-way voice fits none of these rows, and is left until later.
+Live models fit none of these rows. Input and output flow at the same time for as long as the call is open: a voice conversation, or a world model that draws a game's next frame from the player's last move.
+
+## Tested on paper against three programs
+
+`generative-show.md` and `media-pipeline.md` work through a show, a game and a podcast in more detail.
+
+| | Generative game | Generative YouTube | CAD |
+|---|---|---|---|
+| Single calls | A character's reply, a texture, a sound | Clips, voices, music, picking what to show next | Turning a sketch or photo into a first shape |
+| Agent with no computer | Writes levels and quests; plays a character through the game's own tools | Writes the script, judges each clip, asks for another | Edits the design through the CAD program's own tools |
+| Agent with a computer | Writes the game's code | Assembles the clips with a video tool | Writes the part as code, renders it, measures it, tries again |
+| Stays in the program | The world's state, the physics, drawing each frame | The player, the feed, the audience | The geometry engine, the design file, undo |
+
+The three groups hold: every use lands in one. Five things were missing or wrong:
+
+1. **The program's own tools.** In the game and in CAD, the agent acts through the program ("open the gate", "round this edge"). When the program closes, those tools go with it, so work can carry on only until it needs one.
+2. **Results that feed other calls.** A video is dozens of calls, each using files from earlier ones. A restart must not pay again for the clips already made.
+3. **Live is wider than voice.** A game drawn frame by frame by a world model needs the same open, two-way call.
+4. **Many small, quick calls.** Game characters may need several replies a second. v0.0.1 gives each session its own process, which is too heavy for one short call.
+5. **More kinds of file.** 3D shapes go in and out as well as text, images, audio and video. Fiber should carry a file's type without having to understand it.
 
 ## Service, library, or both
 
