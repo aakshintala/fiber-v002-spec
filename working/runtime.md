@@ -22,6 +22,7 @@ The program can be yard, the terminal or a short script. Fiber doesn't need to k
 - **Each agent started through the hub gets its own process,** as in v0.0.1. A crash or a stuck call ends that agent only.
 - **What a restart may repeat:** the four rules in "What a restart may repeat" below.
 - **A dropped live call is picked up again where possible:** rejoin the same session, else continue from what the provider kept, else start a new call from the log. Recording at the provider is off unless the program asks ("Getting back into a live call" below).
+- **No workflow engine underneath,** and Fiber doesn't call itself durable execution. An engine can call Fiber ("Workflow engines" below).
 
 ## Proposed, not settled
 
@@ -48,7 +49,6 @@ The program can be yard, the terminal or a short script. Fiber doesn't need to k
 - Where the runtime runs, and what isolates one piece of work from another beyond a process per agent.
 - What the protocol between a program and Fiber promises. A proposal is in "What the hub promises a program" below.
 - How much work one machine can hold at once.
-- How far durable execution goes. A proposal is in "Durable execution" below.
 
 ## The hub's API
 
@@ -220,24 +220,17 @@ v0.0.1's rule was read at aakshintala/fiber `4222929781146267238f278e5bd7e12aea7
 
 A live call is different: see "Getting back into a live call" above.
 
-## Durable execution
+## Workflow engines
 
-Proposed: build in the idea, and don't build on an engine such as Temporal, Restate or DBOS.
+Settled: Fiber isn't built on a workflow engine such as Temporal, Restate or DBOS, and doesn't call what it does "durable execution", because that name promises what those engines provide. Nothing here needs timed sleeps, schedules or work spread over several machines yet. A program that uses an engine can call Fiber as one of its steps.
 
-Durable execution means a program can crash, start again from the top, and get the saved result of every step it had finished. It carries on from the first step it hadn't. The restart rules above already do this for one piece of work. Two uses go further:
+What Fiber does is narrower: it keeps finished work and doesn't redo it.
 
-- **A program with a loop of its own,** such as one that makes a video from dozens of calls. It gives each request a fixed id, such as `scene-12-voice`. After a crash it runs from the top and sends the same ids, and Fiber answers the finished ones from the log ("Asking twice does it once" above). The same id with different input is refused, so a changed program can't be given an old answer. The program's own steps, such as sending an email, are not covered.
-- **A script the agent wrote in code mode.** Today a crash halfway leaves the whole script "outcome unknown". Instead Fiber could run it again, answering its finished calls from the log. A call that was half done returns "outcome unknown" to the script and isn't repeated. This changes the settled rule for tool calls in this one case.
+**A program with a loop of its own** can use that, if "Asking twice does it once" above is settled. It gives each request a fixed id, such as `scene-12-voice`. After a crash it runs from the top and sends the same ids, and Fiber answers the finished ones from the log. The same id with different input is refused, so a changed program can't be given an old answer. The program's own steps, such as sending an email, are not covered. The same ids make an engine's automatic retries safe.
 
-Replaying a script works only if it makes the same calls in the same order each time. So it can't read the clock or use random numbers except through a tool, whose answer is logged. The small language in "Checking a script before it runs" can enforce that. A script that may call a shell can still be replayed, because the shell call is itself a logged step. If a replay does ask for something different from the log, Fiber stops the script and tells the agent.
+**Left out for now: resuming a code mode script halfway.** Fiber could run the script again and answer its finished calls from the log. That would need scripts that make the same calls every time, and a log that keeps every result whole. Scripts are short (v0.0.1 stops them at 60 seconds), so a crashed script follows the rule for any tool call: the agent is told the outcome is unknown and decides. Worth another look if scripts start to run long or spend much.
 
-v0.0.1 already logs each call a script makes as a call of its own (`docs/extensions.md`, "Running a tool", at aakshintala/fiber `4222929781146267238f278e5bd7e12aea7285bc`). To check when this is built: that the log keeps those results whole, since a replay needs all of them.
-
-Why not an engine: Temporal and Restate each need a server beside Fiber, and DBOS keeps its steps in a database. Fiber would then have a second record of the work next to its log. An engine also doesn't settle whether a half-done call may be repeated: Temporal, for one, retries activities automatically. A program that already uses an engine can still call Fiber as one of its steps, and the request id makes the engine's retries safe.
-
-Not included: sleeping until a set time, schedules, and work spread over several machines. Those are what an engine adds, and nothing here needs them yet.
-
-Sources, read 2026-12-25: Temporal, [workflow definition](https://docs.temporal.io/workflow-definition); Restate, [key concepts](https://docs.restate.dev/foundations/key-concepts); DBOS, [architecture](https://docs.dbos.dev/architecture).
+Sources, read 2026-12-25: Temporal, [workflow definition](https://docs.temporal.io/workflow-definition); Restate, [key concepts](https://docs.restate.dev/foundations/key-concepts); DBOS, [architecture](https://docs.dbos.dev/architecture); v0.0.1, `docs/extensions.md`, "Code mode", at aakshintala/fiber `4222929781146267238f278e5bd7e12aea7285bc`.
 
 ## Tested on paper against three programs
 
