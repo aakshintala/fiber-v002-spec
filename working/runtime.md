@@ -14,10 +14,26 @@ The program can be yard, the terminal or a short script. Fiber doesn't need to k
 
 The owner's test for every feature: does it have to sit in the part that talks to models and executes the tool calls they make? If not, it most likely belongs in the program that calls the runtime.
 
-Two things settled below look doubtful by this test, and are to be looked at again. Neither has changed yet:
+Two things settled below fail this test. Proposed changes, not settled; the sections below still describe what was settled before:
 
-- **Queueing agents over a machine limit.** A program can hold back its own agents. The case for the runtime is that only the hub sees the work of several programs at once. The limit per provider account is about talking to models, so it stays.
-- **Worktrees, and the file commands the terminal uses.** No model calls them. A program can make a worktree and hand over the folder. The case for the hub is a terminal connected to one on another machine.
+**Queueing agents over a machine limit: the program holds them back, not the hub.**
+
+- The program knows which of its agents matters most. The hub would only know which came first.
+- The hub keeps a ceiling on how many agents work at once on the machine, as a safety stop. A start over it is refused at once with a clear reason, and the program decides when to try again.
+- An agent that wakes after waiting is let in even over the ceiling, so agents waiting for helpers can't get stuck.
+- A helper over the ceiling, or over the program's cap on helpers, is refused too. The agent that asked is told, and can do the work itself or ask later. The library would do the same, instead of making helpers wait.
+- Unchanged: single calls over a provider account's limit still wait their turn, because that is about talking to models. Live calls are still refused at once.
+- The cost: every program that starts many agents writes its own queue, and two programs on one machine compete for places with no fair order between them.
+
+**Worktrees, and the file commands the terminal uses: they move to the terminal.**
+
+- No model calls them. Fiber is given a folder and works in it. The program that wants a worktree makes it and removes it.
+- With them go the rules for removing a worktree when a session ends, making it again on resume, and pruning old ones.
+- The agent keeps its folder, shell and file tools. In the computer group, only those stay.
+- A helper that needs a worktree of its own: the agent makes one in its shell, or the program supplies a tool for it. The new folder must be inside what the asker may write to.
+- The cost: a terminal connected to a hub on another machine can't make a worktree or search files there by itself. The terminal's own code for this would have to run on that machine too. How it would is not designed.
+
+v0.0.1 today, read at aakshintala/fiber `7f5c1396fdb4` (`docs/invocation.md`, "Isolation", "Deleting and pruning", "Remote clients" and "What the hub speaks"): Fiber makes a worktree for a delegate, for the terminal's "new worktree" switch and for `fiber ask --worktree`; removes it at the end if nothing would be lost; makes it again on resume; and prunes kept ones. A remote client has exactly the terminal's powers.
 
 ## Settled
 
