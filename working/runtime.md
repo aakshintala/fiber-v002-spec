@@ -20,7 +20,8 @@ The program can be yard, the terminal or a short script. Fiber doesn't need to k
 - **The hub's API changes for Fiber2.** v0.0.1's is built around coding-agent sessions.
 - **The coding commands stay in the hub, as their own group.** Changing things on a computer is useful well beyond code, so this page calls the group "computer". Nothing in the other groups depends on it.
 - **Each agent started through the hub gets its own process,** as in v0.0.1. A crash or a stuck call ends that agent only.
-- **What a restart may repeat:** the four rules in "What a restart may repeat" below. Live calls are not covered by them yet.
+- **What a restart may repeat:** the four rules in "What a restart may repeat" below.
+- **A dropped live call is picked up again where possible:** rejoin the same session, else continue from what the provider kept, else start a new call from the log. Recording at the provider is off unless the program asks ("Getting back into a live call" below).
 
 ## Proposed, not settled
 
@@ -45,9 +46,8 @@ The program can be yard, the terminal or a short script. Fiber doesn't need to k
 ## Open
 
 - Where the runtime runs, and what isolates one piece of work from another beyond a process per agent.
-- What the protocol between a program and Fiber promises.
+- What the protocol between a program and Fiber promises. A proposal is in "What the hub promises a program" below.
 - How much work one machine can hold at once.
-- What happens to a live call when a connection drops or Fiber restarts. A proposal is in "Getting back into a live call" below.
 
 ## The hub's API
 
@@ -68,6 +68,24 @@ Proposed shape:
 A folder becomes an optional part of starting work. Transcribing a recording needs none.
 
 The computer group acts on the hub's machine, which may not be the one the program runs on. A terminal connected to a remote hub needs it there.
+
+### What the hub promises a program
+
+Proposed. Either side can crash or lose the connection at any moment. These promises let a program recover without guessing:
+
+| Promise | v0.0.1 today |
+|---|---|
+| **Accepted means saved.** Once Fiber accepts work, a crash of the program, the hub or Fiber's worker doesn't lose it. | To check when this is built. |
+| **Asking twice does it once.** The program gives each request an id. If it never got an answer, it sends the same request again, and Fiber returns the first one's result. This holds for as long as Fiber keeps the work's log. | Only for commands to a session, and only while that session's process runs. A copy is rejected as a duplicate. Commands to the hub itself, which include starting a session, aren't resent. |
+| **Nothing logged is missed.** A program that reconnects names the last line it saw and gets everything after it. | Reconnecting replays the session's log, then goes live. |
+| **Every piece of work ends in one final result:** done, failed, stopped, limit reached or outcome unknown. | Each turn ends as completed, interrupted or failed. |
+| **A version only gains things.** A program ignores what it doesn't recognise. Removing or changing something raises the version number, and Fiber gives that number when the program connects. | The same. |
+
+Not promised: replaying text as it streamed in (the finished text is in the log), replaying live sound or video, or keeping old versions of the API working. The last can wait until other people's programs depend on it.
+
+With the library, work stops when the program does, and resumes from the log when the program starts it again.
+
+v0.0.1's behaviour was read at aakshintala/fiber `4222929781146267238f278e5bd7e12aea7285bc` (`docs/invocation.md`, "The command line", "What each command does" and "Shutdown"; `docs/events.md`, "Versioning").
 
 ## Three ways to use Fiber
 
@@ -118,7 +136,7 @@ Sources, read 2026-12-25: OpenAI, [server controls](https://developers.openai.co
 
 ### Getting back into a live call
 
-Proposed. The words and pictures lost while disconnected can't be replayed, but the conversation can often go on. Fiber tries these in order, and tells the program which one happened:
+Settled. The words and pictures lost while disconnected can't be replayed, but the conversation can often go on. Fiber tries these in order, and tells the program which one happened:
 
 1. **Rejoin the same session,** if the provider still has it open.
 2. **Continue it in a new session** from what the provider kept, if it kept anything.
