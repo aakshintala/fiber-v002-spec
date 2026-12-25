@@ -25,9 +25,12 @@ The program can be yard, the terminal or a short script. Fiber doesn't need to k
 - **No workflow engine underneath,** and Fiber doesn't call itself durable execution. An engine can call Fiber ("Workflow engines" below).
 - **The hub makes five promises to a program:** accepted means saved, asking twice does it once, nothing logged is missed, every piece of work ends in one final result, and a version only gains things. No promise yet that old versions keep working ("What the hub promises a program" below).
 - **Work beyond the machine's limits waits its turn,** except live calls, which are refused at once. An agent that is only waiting doesn't count towards the limit ("When there is too much work" below).
+- **The runtime runs work in the environment it is given; the platform or the program prepares that environment** ("Who prepares the environment" below).
+- **A sandbox is on by default only for work in a plain folder.** Work with a container or virtual machine of its own gets none from Fiber ("Where it runs, and what keeps work apart" below).
 
 ## Proposed, not settled
 
+- Fiber runs on a machine you choose, with one hub per machine ("Where it runs, and what keeps work apart" below).
 - The hub's API has a small core for any kind of work, with agent and computer commands in groups beside it ("The hub's API" below).
 - A small client starts the hub when it's needed.
 - Limits, the log and cost work the same for both kinds of work.
@@ -48,7 +51,6 @@ The program can be yard, the terminal or a short script. Fiber doesn't need to k
 
 ## Open
 
-- Where the runtime runs, and what isolates one piece of work from another beyond a process per agent. A proposal is in "Where it runs, and what keeps work apart" below.
 - The default limits on how much work runs at once, which need measuring.
 
 ## The hub's API
@@ -227,11 +229,9 @@ v0.0.1 today, read at aakshintala/fiber `4222929781146267238f278e5bd7e12aea7285b
 
 ## Where it runs, and what keeps work apart
 
-Proposed.
+**Where.** Proposed. Fiber runs on a machine you choose: your own, or one you rent. It is the same program on each, and one hub looks after one machine. A program that wants to use several machines connects to the hub on each. Left out for now: a hosted service shared by many customers, Fiber renting machines itself, and moving work from one machine to another while it runs.
 
-**Where.** Fiber runs on a machine you choose: your own, or one you rent. It is the same program on each, and one hub looks after one machine. A program that wants to use several machines connects to the hub on each. Left out for now: a hosted service shared by many customers, Fiber renting machines itself, and moving work from one machine to another while it runs.
-
-**What keeps work apart.** A process per agent contains crashes, not file access: every agent runs under the same account. What keeps files apart depends on the environment the work is given ("Who prepares the environment" below):
+**What keeps work apart.** Settled. A process per agent contains crashes, not file access: every agent runs under the same account. What keeps files apart depends on the environment the work is given ("Who prepares the environment" below):
 
 - **A container or virtual machine of its own:** that is the boundary. Fiber adds no sandbox inside it, which would mostly repeat the same limits. Whoever starts the container sets its files and network.
 - **A plain folder on a machine shared with a person or other work:** nothing else separates it, so the operating system confines the commands the agent runs. This is on unless the program turns it off, and the rest of this section is about it. Several pieces of work inside one container count as this case.
@@ -259,7 +259,7 @@ v0.0.1 today, read at aakshintala/fiber `38990825342d` (`docs/sandbox.md`, "The 
 
 ### Who prepares the environment
 
-Proposed. An environment is what a piece of work finds when it starts: the operating system, the installed programs, the files. The work splits in two:
+Settled. An environment is what a piece of work finds when it starts: the operating system, the installed programs, the files. The work splits in two:
 
 | Job | Whose |
 |---|---|
