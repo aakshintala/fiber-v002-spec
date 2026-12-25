@@ -252,6 +252,20 @@ Proposed.
 
 v0.0.1 today, read at aakshintala/fiber `38990825342d` (`docs/sandbox.md`, "The rule", "What a confined call can do" and "What it cannot do"; `docs/permissions.md`, "Confinement"): the sandbox exists on Linux and macOS but is off by default. When on, commands write only to the workspace, the shared temp folder and granted paths, read nearly everything, and have no network. If it is on but unavailable, commands run unconfined, after review when the reviewer is enabled.
 
+### Who prepares the environment
+
+Proposed. An environment is what a piece of work finds when it starts: the operating system, the installed programs, the files. The work splits in two:
+
+| Job | Whose |
+|---|---|
+| Run the work in the environment it is given, enforce its limits, log which one it was, and refuse to start if it isn't there | The runtime |
+| Decide what goes in it, build it, version it, store it, and choose which work gets which | The program, or the platform once there is one |
+
+- **Why the split falls there:** a program with no platform still needs its work confined, so running and enforcing can't wait for the platform. What to install depends on the job, which the runtime doesn't know.
+- **At first an environment is a folder on the machine,** with whatever is installed there. A container or virtual machine image would be another kind the runtime accepts by name, using existing image formats and not one of Fiber's own.
+- **Only the agent's commands run inside it.** The model loop, the log and the credentials stay outside, so an image needs no copy of Fiber and holds no keys (`chapters/run.md`, decision 9).
+- **The cost:** without the platform, each program prepares its own environments.
+
 ## What a restart may repeat
 
 Settled. After a crash, finished work is read from the log and never done again. For work that was half done:
