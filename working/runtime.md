@@ -37,10 +37,11 @@ The program can be yard, the terminal or a short script. Fiber doesn't need to k
 - A program can supply tools of its own. When an agent calls one and the program isn't connected, the work waits until it is, up to a time limit the program sets.
 - A call can take an earlier call's result as input by naming it, without the program fetching the file and sending it back.
 - A single call started through the hub gets its own process, as an agent does ("A process for each single call" below). In the library, everything runs in the program's process, except the commands an agent runs.
+- An agent gets help by starting another piece of work through the hub, the way a program does. v0.0.1's delegate code is deleted, not carried over. This replaces `run.md` decision 12, which goes through the platform's board ("How an agent gets help" below).
 
 ## Proposed, not settled
 
-- An agent gets help by handing Fiber more work, the way a program does. This would replace `run.md` decision 12, which goes through the platform's board ("How an agent gets help" below).
+- Without a hub, a one-off command such as `fiber ask` starts one, and the library runs helpers inside the program ("Work that has no hub" below).
 - A live call is a third way for a single call to run: it stays open, with input and output flowing at once ("Live models" below).
 - The library's API passes plain data, which keeps the C API thin.
 - Code mode is the default for an agent with no computer, and each tool declares its effects ("Checking a script before it runs" below).
@@ -220,7 +221,7 @@ The rest is mostly program code, which sessions share. So 100 sessions that have
 
 ## How an agent gets help
 
-Proposed. An agent that wants help starts another piece of work, with the same start a program uses. The helper can be an agent on any model, or a single call. There is no separate kind of work called a delegate or subagent. The model may still get one convenient tool, such as "start five and return five answers", built on top.
+Settled for work started through the hub; "Work that has no hub" below is still proposed. An agent that wants help starts another piece of work, with the same start a program uses. The helper can be an agent on any model, or a single call. There is no separate kind of work called a delegate or subagent, and v0.0.1's delegate code is deleted. The model may still get one convenient tool, such as "start five and return five answers", built on top.
 
 What ties a helper to the agent that asked:
 
@@ -238,6 +239,32 @@ What ties a helper to the agent that asked:
 - **Different from `chapters/run.md`, decision 12:** help there goes through the platform's board, and nothing ends because another run did. The runtime has no board, and helpers left running after a stop would spend money for nobody. The platform can still build board requests on this.
 
 v0.0.1 today, read at aakshintala/fiber `a6d230be0980` (`docs/delegates.md`, "What a delegate is", "Limits" and "Lifetime"; `docs/loop.md`, "Spending budget"): a delegate is an agent session started as a job of its parent, at most 10 at once and 2 levels deep. Its spending counts towards the parent's budget, stopping reaches every descendant, and it carries on if the parent's process dies without a shutdown.
+
+### Work that has no hub
+
+Proposed. v0.0.1 runs a session without the hub in one case, `fiber ask`, and Fiber2 adds the library. They get different answers:
+
+| | How helpers start |
+|---|---|
+| A one-off command, such as `fiber ask` | It becomes a small client: it starts the hub if none is running, and its work goes through the hub like any other. The hub exits when it is no longer needed. |
+| The library | The agent uses the same start, but the library inside the program answers it. Helpers run in the program's process. |
+
+So an agent asks for help one way, and whatever started the agent answers: the hub or the library. Neither needs separate delegate code.
+
+What differs in the library:
+
+- **Helpers stop when the program stops or crashes,** as all library work does. Each resumes from its log when the program starts it again.
+- **The program sets how many helpers may run at once.** Those over the limit wait inside the program, and a waiting agent doesn't count. The hub's machine limit doesn't see them.
+- **A crash in one can take down the rest,** since they share a process. A program that needs them apart uses the hub.
+
+Rejected:
+
+- **The library always sends helpers to a hub.** An iPhone app can't start a second program, and the program's own tools would have to be reached from another process.
+- **No helpers in the library.** An agent would then lose an ability because of how it was started.
+
+The cost for `fiber ask`: a run in a script or CI also starts a hub, which adds time and memory. That isn't measured. The hub must also stay up while any work is queued.
+
+v0.0.1 today, read at aakshintala/fiber `111bc83496eb` (`docs/invocation.md`, "Two doors", "Processes" and "The hub"; `docs/tools.md`, "The keeper"): `fiber ask` hosts its session in its own process, and the keeper starts delegates, so no hub is involved. A hub started by a client exits once no client has been connected for a set time.
 
 ## When there is too much work
 
