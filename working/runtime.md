@@ -41,12 +41,13 @@ The program can be yard, the terminal or a short script. Fiber doesn't need to k
 - A single call started through the hub gets its own process, as an agent does ("A process for each single call" below). In the library, everything runs in the program's process, except the commands an agent runs.
 - An agent gets help by starting another piece of work through the hub, the way a program does. v0.0.1's delegate code is deleted, not carried over. This replaces `run.md` decision 12, which goes through the platform's board ("How an agent gets help" below).
 - Without a hub, a one-off command such as `fiber ask` starts one, and the library runs helpers inside the program ("Work that has no hub" below).
+- Code mode is the default for an agent with no computer, and each tool declares its effects ("Checking a script before it runs" below).
 
 ## Proposed, not settled
 
+- Seven fixes from trying five more programs ("Tested on paper against five more programs" below).
 - A live call is a third way for a single call to run: it stays open, with input and output flowing at once ("Live models" below).
 - The library's API passes plain data, which keeps the C API thin.
-- Code mode is the default for an agent with no computer, and each tool declares its effects ("Checking a script before it runs" below).
 - For an agent, the computer group can come down to a folder and a shell, or a folder and code the model writes to call its tools. A further tool, such as a separate edit tool, is added only if it measurably helps. The set is chosen per model, because smaller models may still do better with more tools. The TUI's own commands, such as file search, are separate from the agent's tools.
 - Every tool, whether Fiber's own, the program's, an extension's or an MCP server's, reaches the agent the same way ("MCP and code mode" below).
 - An agent can start with none of Fiber's own tools. aakshintala/fiber#6542 adds that switch to v0.0.1. It also covers script-only tools: hidden from the model, still callable from a code mode script.
@@ -179,7 +180,7 @@ Sources, read 2026-12-25: OpenAI, [server controls](https://developers.openai.co
 
 ## Checking a script before it runs
 
-Proposed. In code mode the agent writes a script that calls its tools. If tools are the script's only way to affect anything, and each declares its effects (reads files, changes files, uses the network, spends money, asks a person), Fiber can list the effects a script could have before running it. Policy or a person can then allow or refuse the whole script.
+Settled. In code mode the agent writes a script that calls its tools. If tools are the script's only way to affect anything, and each declares its effects (reads files, changes files, uses the network, spends money, asks a person), Fiber can list the effects a script could have before running it. Policy or a person can then allow or refuse the whole script.
 
 - **What it can't tell:** values worked out while the script runs, such as which file gets deleted. Each call is still checked as it happens.
 - **Bash breaks it.** A script that may call a shell can do anything the shell can. The check is strong for an agent with only the program's tools, and weak for one with a shell.
@@ -207,7 +208,7 @@ The real choice is how to supply a tool:
 
 ## An agent with no computer
 
-Proposed. Code mode suits this kind best. With no shell, tools are a script's only way out, so the check before it runs is at its strongest. The agent starts with one script tool, and the program's functions are what the script can call.
+Settled. Code mode suits this kind best. With no shell, tools are a script's only way out, so the check before it runs is at its strongest. The agent starts with one script tool, and the program's functions are what the script can call.
 
 What "by default" would mean:
 
@@ -389,6 +390,28 @@ The three groups hold: every use lands in one. Five things were missing or wrong
 3. **Live is wider than voice.** A game drawn frame by frame by a world model needs the same open, two-way call ("Live models" above).
 4. **Many small, quick calls.** Game characters may need several replies a second. A program like this embeds the library, which starts no process for a call ("A process for each single call" above).
 5. **More kinds of file.** 3D shapes go in and out as well as text, images, audio and video. Fiber should carry a file's type without having to understand it.
+
+## Tested on paper against five more programs
+
+The first three programs make things. These five were picked because they work differently. The fixes are proposed, not settled.
+
+| Program | What it asks of the runtime | What holds | What breaks |
+|---|---|---|---|
+| A chat bot, or the terminal: one conversation, open for weeks | Sleep between messages, come back with its history | Giving up the process and resuming from the log | 1 |
+| A voice assistant that starts longer jobs | Talk, start work, hang up, hear the result later | Live calls, helpers | 2, 3 |
+| yard: many agents on one ticket, over hours and several machines | Survive restarts, share one budget, stop everything for a ticket | One hub per machine, the program choosing the machine, a sandbox or container per job | 4 |
+| Transcribing 10,000 recordings overnight | Cheap, and not in a hurry | The queue, the limit per provider account, asking twice does it once | 5 |
+| An agent using websites as the person: booking, buying, sending | Look at the screen, log in, ask before anything final | Agents with only the program's tools, spending caps | 6, 7 |
+
+1. **A conversation has no final result.** The promise that every piece of work ends in one final result fits a job, not a conversation. Fix: each request sent to an agent gets its own final result, and the agent stays open until it is closed or the program's time limit passes. A job is an agent given one request and then closed. v0.0.1 already ends each turn separately.
+2. **A live model with tools is an agent.** This page calls a live call a kind of single call, but a voice model that uses tools and starts helpers leads its own work. Fix: live is a way of connecting to a model, open to both kinds of work. Live translation is a live single call; a voice assistant is a live agent.
+3. **An asker that finishes before its helper.** The rules cover stopping and crashing, not finishing. Fix: an agent about to finish with helpers running is told once, then waits for them, as v0.0.1 does with jobs. A helper started to carry on is not waited for, and its result goes to the program. A voice assistant would use that when the person hangs up.
+4. **A budget for work the program started separately.** A cap covers an agent and its helpers, but yard's build, review and fix are separate starts. Fix: the program can put work in a named group, with one cap and one stop for the group. It covers one hub; across machines the program adds up the costs.
+5. **Cheaper calls that can wait.** OpenAI and Google sell calls answered within about 24 hours at half price, sent many to a job. That is neither one process per call nor one job per call. Fix: a program marks a call as able to wait, and Fiber gathers such calls into one provider job. Calls waiting there hold no process.
+6. **Effects outside the computer.** The declared effects have no word for sending a message, buying or deleting something in someone's account. Fix: add "acts on an outside account", and let a tool say whether that can be undone.
+7. **Secrets in the log.** Logging everything would keep a password typed into a page, and screenshots of private pages. Fix: the program passes a secret by name, so the model and the log see only the name. The program can also delete a piece of work's log and files. Screenshots can still show private things.
+
+Sources for 5, read 2026-12-25: OpenAI, [batch](https://developers.openai.com/api/docs/guides/batch); Google, [batch](https://ai.google.dev/gemini-api/docs/batch-api). For 1 and 3, v0.0.1: `docs/invocation.md`, "What a caller gets back"; `docs/delegates.md`, "Lifetime".
 
 ## Service, library, or both
 
