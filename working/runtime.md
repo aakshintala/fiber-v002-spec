@@ -14,8 +14,8 @@ The program can be yard, the terminal or a short script. Fiber doesn't need to k
 - **The runtime doesn't depend on the platform.** No message board, inbox, household or app is needed to run work.
 - **Fiber's `main` crate is split as Fiber2 is built, not before.** Session code gets its own crate, the only new one: the hub, the TUI and most commands already have theirs. `main` keeps reading the command line, starting the right piece, and the code that connects the TUI to settings and extensions. New session code starts there, and each old piece moves when it is reworked.
 
-- **The hub is the expected way in.** Programs use Fiber through the hub, and work started that way carries on after the program closes.
-- **The session crate has an internal API and can be used without the hub.** That API carries no compatibility promise. It can be standardized later if something needs it.
+- **There are two ways in, over one session crate.** The hub suits work on a computer, and work started through it carries on after the program closes. The library runs a session inside the program, for a program that wants to run the loop itself with its own tools, or that can't afford the extra step to the hub.
+- **Fiber2 is for any kind of model, live ones included.**
 - **The hub's API changes for Fiber2.** v0.0.1's is built around coding-agent sessions.
 - **The coding commands stay in the hub, as their own group.** Changing things on a computer is useful well beyond code, so this page calls the group "computer". Nothing in the other groups depends on it.
 
@@ -28,8 +28,10 @@ The program can be yard, the terminal or a short script. Fiber doesn't need to k
 - An agent gets help by handing Fiber more work, the way a program does. This would replace `run.md` decision 12, which goes through the platform's board.
 - Each model declares what it takes in, what it gives out, and whether it answers at once or takes minutes.
 - Images, audio and video are stored beside the log, which points to them.
-- Live models, voice or video, are left until later. The core lets a program send input to running work, so that they can be added.
-- For an agent, the computer group can come down to a folder and a shell, or a folder and code the model writes to call its tools. A further tool, such as a separate edit tool, is added only if it measurably helps. The TUI's own commands, such as file search, are separate from the agent's tools.
+- A live call is a third way for a single call to run: it stays open, with input and output flowing at once ("Live models" below).
+- The library is Rust first. Its API passes plain data, so that a C interface, and other languages through it, can follow.
+- Code mode is the default for an agent with no computer, and each tool declares its effects ("Checking a script before it runs" below).
+- For an agent, the computer group can come down to a folder and a shell, or a folder and code the model writes to call its tools. A further tool, such as a separate edit tool, is added only if it measurably helps. The set is chosen per model, because smaller models may still do better with more tools. The TUI's own commands, such as file search, are separate from the agent's tools.
 - A program can supply tools of its own. When an agent calls one and the program isn't connected, the work waits until it is, up to a time limit the program sets.
 - A call can take an earlier call's result as input by naming it, without the program fetching the file and sending it back.
 - A single call doesn't get a process of its own.
@@ -87,7 +89,38 @@ Changing a result is a new call that takes the earlier result as input. Some pro
 
 Generating, judging and trying again is a loop around calls. A model leading it makes it an agent.
 
-Live models fit none of these rows. Input and output flow at the same time for as long as the call is open: a voice conversation, or a world model that draws a game's next frame from the player's last move.
+Live models fit none of these rows; the next section covers them.
+
+## Live models
+
+Proposed. Input and output flow at the same time for as long as the call is open: a voice conversation, or a world model that draws a game's next frame from the player's last move. What Fiber needs for them:
+
+| Need | Why |
+|---|---|
+| A call that stays open | The program sends input at any moment and output arrives at any moment. |
+| Sound and video that skip the hub | They go between the program and the model directly, or through the library in the program. Fiber keeps a control connection for tools, limits and the log. OpenAI's live API supports this split: WebRTC carries the audio while a second "sideband" connection receives events, runs tools and steers the same session. |
+| Interruption | When someone talks over the model, the log must keep what was heard, not everything generated. Over a WebSocket, the program has to report how much was played. |
+| Reconnecting | Gemini's live connections last about 10 minutes, and a session carries on over a new one. |
+| Tools that don't block | A slow tool runs beside the conversation instead of silencing it. |
+| A cap that works mid-call | Cost grows while the call is open, so Fiber has to be able to end it. |
+
+A live call can't be replayed after a crash. It reconnects if the provider allows it; otherwise a new call starts from the log. The log keeps the events and any transcript, and keeps the sound or video only if the program asks.
+
+Providers differ in transport and events, so each needs its own adapter. World-model services are the least settled: fal calls its WebRTC route for them experimental. Voice comes first, then world models over the same open call.
+
+Sources, read 2026-12-25: OpenAI, [server controls](https://developers.openai.com/api/docs/guides/realtime-server-controls) and [interruption](https://developers.openai.com/api/docs/guides/realtime-conversations); Google, [live sessions](https://ai.google.dev/gemini-api/docs/live-session) (from a search extract); fal, [WMA](https://fal.ai/docs/documentation/development/wma).
+
+## Checking a script before it runs
+
+Proposed. In code mode the agent writes a script that calls its tools. If tools are the script's only way to affect anything, and each declares its effects (reads files, changes files, uses the network, spends money, asks a person), Fiber can list the effects a script could have before running it. Policy or a person can then allow or refuse the whole script.
+
+- **What it can't tell:** values worked out while the script runs, such as which file gets deleted. Each call is still checked as it happens.
+- **Bash breaks it.** A script that may call a shell can do anything the shell can. The check is strong for an agent with only the program's tools, and weak for one with a shell.
+- **The language:** a small subset of one that models already write well, with no way to run text as code or to pick a tool by a computed name. A new language would have no training behind it.
+
+v0.0.1 already has the base: its code mode runs Lua whose only host call is `host.tool`, and the permission reviewer sees the inner calls (`docs/extensions.md`, "Code mode"; `docs/permissions.md`, "The reviewer"; read at aakshintala/fiber `f010fac1855f`). Declared effects and the check before running would be new.
+
+Evidence on tool sets: Microsoft's [FreeHand](https://github.com/microsoft/FreeHand), with one bash tool, reports the best score and lowest cost in all 11 settings with frontier models, and worse scores than first-party harnesses with three lower-tier ones. These are its authors' own results, and its README doesn't test code mode. [Philipp Schmid](https://www.philschmid.de/code-mode) reports Factory's Droid gaining 3.5 points on Terminal-Bench 4 after moving to code mode.
 
 ## Tested on paper against three programs
 
@@ -104,14 +137,22 @@ The three groups hold: every use lands in one. Five things were missing or wrong
 
 1. **The program's own tools.** In the game and in CAD, the agent acts through the program ("open the gate", "round this edge"). When the program closes, those tools go with it, so work can carry on only until it needs one.
 2. **Results that feed other calls.** A video is dozens of calls, each using files from earlier ones. A restart must not pay again for the clips already made.
-3. **Live is wider than voice.** A game drawn frame by frame by a world model needs the same open, two-way call.
+3. **Live is wider than voice.** A game drawn frame by frame by a world model needs the same open, two-way call ("Live models" above).
 4. **Many small, quick calls.** Game characters may need several replies a second. v0.0.1 gives each session its own process, which is too heavy for one short call.
 5. **More kinds of file.** 3D shapes go in and out as well as text, images, audio and video. Fiber should carry a file's type without having to understand it.
 
 ## Service, library, or both
 
-Settled as above: the hub is the way in, and the session crate's API stays internal. The comparison that led there follows.
+Settled: both, over one session crate. What the program can do with the library:
 
+- **Run Fiber's agent loop inside itself,** with its own tools as direct function calls. They can't vanish separately from the work.
+- **Write its own loop** and use Fiber for each model call, with the same log, limits and cost.
+
+What that adds to the work: a session can no longer assume it owns its process. The working directory becomes a value it is given, and signals and exit belong to the program. Embedded work stops when the program does and resumes from the log. The hub doesn't see it, and a spending cap covers one program only.
+
+How much time the hub adds to a call hasn't been measured. Control over the loop and tools is reason enough for the library without that number.
+
+The comparison that led here follows.
 
 "Service" here means Fiber's background processes: the hub, which programs connect to, and the session processes it starts. The commands and the terminal are not part of it; they are programs that use it.
 
@@ -130,7 +171,7 @@ What v0.0.1 has today, read at aakshintala/fiber `7cd5cbff1fd9`:
 - A session assumes it owns its process: it changes the working directory, handles signals and exits.
 - ADR 0009 gives each session its own process, so that a crash or a stuck call ends one session only.
 
-Who would embed it:
+Who else would need it, from the earlier look, which left out programs that run their own loop:
 
 | Program | Does it need a library? |
 |---|---|
