@@ -231,7 +231,12 @@ Proposed.
 
 **Where.** Fiber runs on a machine you choose: your own, or one you rent. It is the same program on each, and one hub looks after one machine. A program that wants to use several machines connects to the hub on each. Left out for now: a hosted service shared by many customers, Fiber renting machines itself, and moving work from one machine to another while it runs.
 
-**What keeps work apart.** A process per agent contains crashes, not file access: every agent runs under the same account. So the commands an agent runs are confined by the operating system, and this is on unless the program turns it off:
+**What keeps work apart.** A process per agent contains crashes, not file access: every agent runs under the same account. What keeps files apart depends on the environment the work is given ("Who prepares the environment" below):
+
+- **A container or virtual machine of its own:** that is the boundary. Fiber adds no sandbox inside it, which would mostly repeat the same limits. Whoever starts the container sets its files and network.
+- **A plain folder on a machine shared with a person or other work:** nothing else separates it, so the operating system confines the commands the agent runs. This is on unless the program turns it off, and the rest of this section is about it. Several pieces of work inside one container count as this case.
+
+For a plain folder:
 
 | | By default | The program can |
 |---|---|---|
@@ -246,7 +251,7 @@ Proposed.
 - **An agent with no computer runs no commands,** so none of this applies to it. The program's own tools and MCP servers aren't confined: they run with whatever rights they already have.
 - **The library confines commands the same way,** because they run as processes of their own.
 
-**What this doesn't protect against.** All work still shares one account and one operating system, so it suits an agent that makes mistakes, not hostile code. For that, run Fiber inside a container or a virtual machine. A small virtual machine per agent would be stronger and can come later as another setting (`chapters/run.md`, decision 10); its memory cost isn't measured here.
+**What this doesn't protect against.** All work still shares one account and one operating system, so it suits an agent that makes mistakes, not hostile code. For that, give the work a container or a virtual machine of its own. A small virtual machine per agent would be stronger than a container and can come later as another kind of environment (`chapters/run.md`, decision 10); its memory cost isn't measured here.
 
 **To check when this is built:** network on with the hub's socket still blocked. v0.0.1 blocks every socket or none.
 
