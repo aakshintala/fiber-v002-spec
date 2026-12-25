@@ -51,9 +51,9 @@ Who would embed it:
 
 | Program | Does it need a library? |
 |---|---|
-| A phone app that works with no connection | Yes. A phone app can't count on running a separate service. |
+| A phone app that runs a model on the phone itself | On an iPhone, yes: iOS doesn't let an app start a second program, and suspends the app soon after it leaves the screen. Android is looser but still restricts background work. |
 | A short script or a CI job | No. A small client starts the service and waits. |
 | A desktop app that ships as one download | No. It can carry the `fiber` program inside it. |
 | An app's own tests | No. They can start a service with fake models. |
 
-Proposed: a service only, with a small client that starts it when needed. No public library until an offline phone app, or something like it, is really wanted. Code that assembles and runs work stays out of the command-line crate, so a library remains possible later.
+Proposed: a service only, with a small client that starts it when needed. No public library until an app with a model on the phone, or something like it, is really wanted. Code that assembles and runs work stays out of the command-line crate, so a library remains possible later.
