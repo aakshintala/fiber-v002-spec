@@ -14,58 +14,55 @@ The program can be yard, the terminal or a short script. Fiber doesn't need to k
 
 The owner's test for every feature: does it have to sit in the part that talks to models and executes the tool calls they make? If not, it most likely belongs in the program that calls the runtime.
 
-Two things settled below fail this test. Proposed changes, not settled; the sections below still describe what was settled before:
+Two things settled earlier failed this test and have moved out of the runtime:
 
 **Queueing agents over a machine limit: the program holds them back, not the hub.**
 
 - The program knows which of its agents matters most. The hub would only know which came first.
 - The hub keeps a ceiling on how many agents work at once on the machine, as a safety stop. A start over it is refused at once with a clear reason, and the program decides when to try again.
 - An agent that wakes after waiting is let in even over the ceiling, so agents waiting for helpers can't get stuck.
-- A helper over the ceiling, or over the program's cap on helpers, is refused too. The agent that asked is told, and can do the work itself or ask later. The library would do the same, instead of making helpers wait.
+- A helper over the ceiling, or over the program's cap on helpers, is refused too. The agent that asked is told, and can do the work itself or ask later. The library does the same.
 - Unchanged: single calls over a provider account's limit still wait their turn, because that is about talking to models. Live calls are still refused at once.
 - The cost: every program that starts many agents writes its own queue, and two programs on one machine compete for places with no fair order between them.
 
-**Worktrees, and the file commands the terminal uses: they move to the terminal.**
+**Worktrees, and the file commands the terminal uses: the program does these.**
 
 - No model calls them. Fiber is given a folder and works in it. The program that wants a worktree makes it and removes it.
 - With them go the rules for removing a worktree when a session ends, making it again on resume, and pruning old ones.
 - The agent keeps its folder, shell and file tools. In the computer group, only those stay.
 - A helper that needs a worktree of its own: the agent makes one in its shell, or the program supplies a tool for it. The new folder must be inside what the asker may write to.
-- The cost: a terminal connected to a hub on another machine can't make a worktree or search files there by itself. The terminal's own code for this would have to run on that machine too. How it would is not designed.
+- The cost: a program connected to a hub on another machine can't make a worktree or search files there through the hub. An app that needs this runs a small service of its own on that machine, beside the hub.
 
 v0.0.1 today, read at aakshintala/fiber `7f5c1396fdb4` (`docs/invocation.md`, "Isolation", "Deleting and pruning", "Remote clients" and "What the hub speaks"): Fiber makes a worktree for a delegate, for the terminal's "new worktree" switch and for `fiber ask --worktree`; removes it at the end if nothing would be lost; makes it again on resume; and prunes kept ones. A remote client has exactly the terminal's powers.
 
-### The coding agent as its own app, and a separate project for the runtime
+### A new project, and what happens to Fiber and yard
 
-Proposed, not settled. The owner leans towards taking the coding agent out of the core, and raised leaving Fiber alone and forking the code into a separate runtime project.
+Settled. The runtime is built in a new project, not inside Fiber. The name isn't chosen; this page says "Fiber" for the runtime until it is.
 
-**The coding agent is an app with two halves.** The terminal is one. The other is a small coding service on the machine where the work runs, beside the hub. It makes worktrees, runs the person's `!` commands, searches files and reads git state. The terminal talks to it, and it uses the hub like any other program. So the terminal can still be on a different machine from the work. The cost is a second service to install, secure and keep in step with the terminal.
+| Project | What it is |
+|---|---|
+| Fiber | The coding agent. Frozen: bug fixes, and small improvements needed for daily work or for yard. It keeps its own hub, worktrees and delegates. |
+| yard | The software factory that builds all of these |
+| The new project | The framework for agentic work, in one repository: the runtime, the platform and example apps |
 
-**Starting agents when the machine is full:**
+Inside the new repository:
 
-- `fiber ask` starts one agent, so it needs no queue. If the hub refuses, it waits and tries again, up to a time limit. Waiting commands get no fair order.
-- An agent that wants helpers uses its start tool, not `fiber ask` in its shell. A refusal comes back as the tool's result, and the agent does the work itself or asks later.
-- An agent running `fiber ask` in its shell looks busy to the hub, so it keeps its place while it waits. If every place is held that way, none can start until the time limit ends the wait. That is why the limit is needed.
-
-**A separate project for the runtime:**
-
-| | For | Against |
+| Part | Where it starts from | May depend on |
 |---|---|---|
-| Rework Fiber in place | One codebase; every fix lands once | The terminal must keep working through every change to the hub and sessions, or break for a while |
-| A separate project | Fiber stays usable; the runtime can drop code and change formats freely | Fixes to shared code are made twice; the runtime has no daily user until an app is built on it |
+| Runtime | Pieces of Fiber: hub, keeper, sessions, providers, tools, log, media | Nothing else here |
+| Platform | The pieces of yard that survive | The runtime |
+| Example apps | New | The platform, or the runtime alone |
 
-Recommended: a separate project, holding the hub, keeper, sessions, model providers, tools, log and media. Code is copied piece by piece as each is reworked, not all at once. Fiber keeps its terminal and gets fixes. Whether the coding app later replaces Fiber is decided when it exists. Copying starts after the single-call measurements, so less is copied and then thrown away.
+- **Copied piece by piece,** as each is reworked, not all at once. Copying starts after the single-call measurements, so less is copied and then thrown away.
+- **The cost:** a fix to shared code may be needed in both places. Of 304 pull requests merged in aakshintala/fiber from 2026-12-11 to 2026-12-25, at least 81 changed code the runtime would also use. The freeze should lower that rate.
 
-How much would be fixed twice: of 304 pull requests merged in aakshintala/fiber from 2026-12-11 to 2026-12-25, 81 changed non-test code in the hub, loop, log, provider, tools, net, jobs, mcp, contract, picture or routing crates; 20 of those also changed the TUI crate. Session code in `main` is not counted, so the true share is higher.
-
-If agreed, this replaces the settled line on splitting Fiber's `main` crate as Fiber2 is built.
+Proposed: the runtime comes first, with one example app built alongside it so that something uses it daily. A platform piece is added when an app needs it.
 
 ## Settled
 
 - **Work is one of two kinds.** An agent, where a model leads and uses tools, or a single model call with no agent, such as transcribing a file.
 - **The runtime doesn't depend on the platform.** No message board, inbox, household or app is needed to run work.
-- **Fiber's `main` crate is split as Fiber2 is built, not before.** Session code gets its own crate, the only new one: the hub, the TUI and most commands already have theirs. `main` keeps reading the command line, starting the right piece, and the code that connects the TUI to settings and extensions. New session code starts there, and each old piece moves when it is reworked.
-
+- **The runtime is a new project; Fiber is frozen** ("A new project, and what happens to Fiber and yard" above). Session code gets its own crate there. This replaces splitting Fiber's `main` crate.
 - **There are two ways in, over one session crate.** The hub suits work on a computer, and work started through it carries on after the program closes. The library runs a session inside the program, for a program that wants to run the loop itself with its own tools, or that can't afford the extra step to the hub.
 - **Fiber2 is for any kind of model, live ones included.**
 - **The library offers a Rust API and an experimental C API at first.** Other languages can go through C. Neither promises compatibility yet.
@@ -76,7 +73,8 @@ If agreed, this replaces the settled line on splitting Fiber's `main` crate as F
 - **A dropped live call is picked up again where possible:** rejoin the same session, else continue from what the provider kept, else start a new call from the log. Recording at the provider is off unless the program asks ("Getting back into a live call" below).
 - **No workflow engine underneath,** and Fiber doesn't call itself durable execution. An engine can call Fiber ("Workflow engines" below).
 - **The hub makes five promises to a program:** accepted means saved, asking twice does it once, nothing logged is missed, every request gets one final result, and a version only gains things. No promise yet that old versions keep working ("What the hub promises a program" below).
-- **Work beyond the machine's limits waits its turn,** except live calls, which are refused at once. An agent that is only waiting doesn't count towards the limit ("When there is too much work" below).
+- **Agents over the machine's limit are refused, and the program tries again.** Single calls over a provider account's limit wait their turn. Live calls over it are refused at once ("When there is too much work" below).
+- **Worktrees and the terminal's file commands are not in the runtime** ("What belongs in the runtime" above).
 - **The runtime runs work in the environment it is given; the platform or the program prepares that environment** ("Who prepares the environment" below).
 - **A sandbox is on by default only for work in a plain folder.** Work with a container or virtual machine of its own gets none from Fiber ("Where it runs, and what keeps work apart" below).
 - Fiber runs on a machine you choose, with one hub per machine ("Where it runs, and what keeps work apart" below).
@@ -103,6 +101,9 @@ If agreed, this replaces the settled line on splitting Fiber's `main` crate as F
 
 ## Open
 
+- The new project's name.
+- Which example app is built first.
+- Which pieces of yard the platform takes, and whether yard itself later runs on the framework.
 - The default limits on how much work runs at once, which need measuring.
 
 ## The hub's API
@@ -119,11 +120,11 @@ Settled shape:
 |---|---|---|
 | Core | Start work, list it, watch it, send it input, answer its questions, stop it, fetch its result and files | Every kind of work |
 | Agent | Steer, compact, rewind, switch model | Agents only |
-| Computer | A folder, a shell, worktrees, file search, reading and editing files | Work that changes things on a computer, code included |
+| Computer | A folder, a shell, and the agent's file tools | Work that changes things on a computer, code included |
 
 A folder becomes an optional part of starting work. Transcribing a recording needs none.
 
-The computer group acts on the hub's machine, which may not be the one the program runs on. A terminal connected to a remote hub needs it there.
+The computer group acts on the hub's machine, which may not be the one the program runs on.
 
 ### What the hub promises a program
 
@@ -326,7 +327,7 @@ So an agent asks for help one way, and whatever started the agent answers: the h
 What differs in the library:
 
 - **Helpers stop when the program stops or crashes,** as all library work does. Each resumes from its log when the program starts it again.
-- **The program sets how many helpers may run at once.** Those over the limit wait inside the program, and a waiting agent doesn't count. The hub's machine limit doesn't see them.
+- **The program sets how many helpers may run at once.** One over the limit is refused, and a waiting agent doesn't count. The hub's machine limit doesn't see them.
 - **A crash in one can take down the rest,** since they share a process. A program that needs them apart uses the hub.
 
 Rejected:
@@ -334,23 +335,23 @@ Rejected:
 - **The library always sends helpers to a hub.** An iPhone app can't start a second program, and the program's own tools would have to be reached from another process.
 - **No helpers in the library.** An agent would then lose an ability because of how it was started.
 
-The cost for `fiber ask`: a run in a script or CI also starts a hub, which adds time and memory. That isn't measured. The hub must also stay up while any work is queued.
+The cost for `fiber ask`: a run in a script or CI also starts a hub, which adds time and memory. That isn't measured. The hub must also stay up while any single call is queued. If the hub is at its limit, the command tries again up to a time limit.
 
 v0.0.1 today, read at aakshintala/fiber `111bc83496eb` (`docs/invocation.md`, "Two doors", "Processes" and "The hub"; `docs/tools.md`, "The keeper"): `fiber ask` hosts its session in its own process, and the keeper starts delegates, so no hub is involved. A hub started by a client exits once no client has been connected for a set time.
 
 ## When there is too much work
 
-Settled. The hub accepts work beyond what the machine can run, saves it, and starts it when there is room.
+Settled. The program queues its own agents, because it knows which matters most. The hub keeps a limit only as a safety stop, and queues only single calls.
 
 | Work | Limit | Over the limit |
 |---|---|---|
-| Agents | How many may be working at once on this machine | Waits its turn |
+| Agents | How many may be working at once on this machine | Refused at once, with the reason; the program tries again |
 | Single calls | How many may be open at once per provider account, since the provider's limits matter more than this machine's | Waits its turn |
 | Live calls | The provider's limit for the account | Refused at once, because a person is waiting to talk |
 
-- **An agent that is only waiting doesn't count.** It may be waiting for a person, for the program, or for work it handed to Fiber. If a waiting agent kept its place, agents waiting for helpers could fill every place and the helpers would never start. When what it waited for arrives, it takes the next free place, ahead of new work.
+- **An agent that is only waiting doesn't count.** It may be waiting for a person, for the program, or for work it handed to Fiber. If a waiting agent kept its place, agents waiting for helpers could fill every place and the helpers would never start. When what it waited for arrives, it is let in even over the limit.
 - **An agent that waits a long time gives up its process** and comes back from its log. v0.0.1 does this after 30 idle minutes, but not while the agent has helpers or other jobs running.
-- **The program can see that work is queued,** and can set a time after which it no longer wants it. Work dropped that way ends as "limit reached".
+- **The program can see that a single call is queued,** and can set a time after which it no longer wants it. A call dropped that way ends as "limit reached".
 - **The limits are settings.** The defaults should come from measuring, not from a guess.
 
 What this doesn't control is what the agents run. One build can use more memory than many agents ("What a session costs in memory" above), and Fiber can't tell beforehand. A program that starts heavy work, as yard does with builds, keeps its own limit on that.
@@ -378,7 +379,7 @@ For a plain folder:
 
 - **Going further needs approval.** A command that needs more than this goes through the permission check, as in v0.0.1.
 - **If the machine can't confine commands, the work is refused,** unless the program said it may run without.
-- **Two pieces of work given the same folder share it.** For code, the program can ask for a separate git worktree each.
+- **Two pieces of work given the same folder share it.** For code, the program can make a separate git worktree for each.
 - **The temp folder is one per piece of work.** A shared one would let them change each other's files.
 - **An agent with no computer runs no commands,** so none of this applies to it. The program's own tools and MCP servers aren't confined: they run with whatever rights they already have.
 - **The library confines commands the same way,** because they run as processes of their own.
