@@ -19,6 +19,7 @@ The program can be yard, the terminal or a short script. Fiber doesn't need to k
 - **The library offers a Rust API and an experimental C API at first.** Other languages can go through C. Neither promises compatibility yet.
 - **The hub's API changes for Fiber2.** v0.0.1's is built around coding-agent sessions.
 - **The coding commands stay in the hub, as their own group.** Changing things on a computer is useful well beyond code, so this page calls the group "computer". Nothing in the other groups depends on it.
+- **Each agent started through the hub gets its own process,** as in v0.0.1. A crash or a stuck call ends that agent only.
 
 ## Proposed, not settled
 
@@ -37,12 +38,12 @@ The program can be yard, the terminal or a short script. Fiber doesn't need to k
 - Every tool, whether Fiber's own, the program's, an extension's or an MCP server's, reaches the agent the same way ("MCP and code mode" below).
 - A call can take an earlier call's result as input by naming it, without the program fetching the file and sending it back.
 - A single call doesn't get a process of its own.
-- Through the hub, each agent keeps its own process, as in v0.0.1, and single calls share one worker process apart from the hub. In the library, everything runs in the program's process, except the commands an agent runs.
+- Single calls started through the hub share one worker process apart from it. In the library, everything runs in the program's process, except the commands an agent runs.
 - An agent can start with none of Fiber's own tools. aakshintala/fiber#6542 adds that switch to v0.0.1. It also covers script-only tools: hidden from the model, still callable from a code mode script.
 
 ## Open
 
-- Where the runtime runs, and what isolates one piece of work from another.
+- Where the runtime runs, and what isolates one piece of work from another beyond a process per agent.
 - What the protocol between a program and Fiber promises.
 - How much work one machine can hold at once.
 - What a restart may repeat: a model call or a tool call that was half done.
