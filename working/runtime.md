@@ -46,7 +46,7 @@ The program can be yard, the terminal or a short script. Fiber doesn't need to k
 - Where the runtime runs, and what isolates one piece of work from another beyond a process per agent.
 - What the protocol between a program and Fiber promises.
 - How much work one machine can hold at once.
-- What a restart may repeat: a model call or a tool call that was half done.
+- What a restart may repeat: a model call or a tool call that was half done. A proposal is in "What a restart may repeat" below.
 
 ## The hub's API
 
@@ -158,6 +158,21 @@ From v0.0.1's CI budgets on Linux x86_64 (aakshintala/fiber `b4bafe896c98`, `doc
 | After a busy turn | not listed | limit 16 MiB |
 
 The rest is mostly program code, which sessions share. So 100 sessions that have each done a turn need up to about 1.5 GiB of private memory, before the commands and MCP servers they start. That is light enough for a process per agent.
+
+## What a restart may repeat
+
+Proposed. After a crash, finished work is read from the log and never done again. For work that was half done:
+
+| Half done | What Fiber does |
+|---|---|
+| A tool call | Doesn't run it again. The agent is told the outcome is unknown and decides. This is v0.0.1's rule. |
+| A single call running as a provider's job, such as a video | Logs the job's id as soon as the provider returns it, then checks on that job instead of starting another. |
+| Any other single call | Marks it "outcome unknown" and tells the program. It is sent again only if the program allowed that when it started the call. |
+| An agent's own model call | When the agent is resumed, it carries on with a new model call. The lost reply may be paid for twice. |
+
+If Fiber dies after sending a job but before logging its id, the job falls under the third row.
+
+v0.0.1's rule was read at aakshintala/fiber `4222929781146267238f278e5bd7e12aea7285bc` (`docs/events.md`): Fiber re-runs no call a crash left without a result, even one that only reads. The one exception is a call that was waiting on a person, which asks again.
 
 ## Tested on paper against three programs
 
