@@ -57,6 +57,34 @@ A folder becomes an optional part of starting work. Transcribing a recording nee
 
 The coding group acts on the hub's machine, which may not be the one the program runs on. A terminal connected to a remote hub needs it there.
 
+## Three ways to use Fiber
+
+Proposed. Each adds one command group to the one before.
+
+| Use | Groups | Example |
+|---|---|---|
+| A single model call | Core | Transcribe a voice note |
+| An agent with no code | Core, agent | Make a picture for an invitation, look at it, and try again until it fits the request |
+| A coding agent | Core, agent, coding | What v0.0.1 does |
+
+An agent with no code starts with no folder, no shell and no file tools. It has only the tools and models the program hands it.
+
+## What a single call looks like
+
+Proposed. A model may loop inside itself, as a diffusion model does when it refines noise into a picture over many steps. Fiber sees none of that: it sends one request and gets one result. Calls differ in how the result arrives:
+
+| Result arrives | Typical of |
+|---|---|
+| At once, whole | Images, transcribing a short recording, small decision models |
+| In pieces as it is made | Text, speech |
+| Minutes later, as a job to check on | Video, long recordings |
+
+Changing a result is a new call that takes the earlier result as input. Some providers can also keep the earlier turns on their side.
+
+Generating, judging and trying again is a loop around calls. A model leading it makes it an agent.
+
+Live two-way voice fits none of these rows, and is left until later.
+
 ## Service, library, or both
 
 Settled as above: the hub is the way in, and the session crate's API stays internal. The comparison that led there follows.
