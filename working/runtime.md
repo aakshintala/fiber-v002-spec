@@ -24,6 +24,7 @@ The program can be yard, the terminal or a short script. Fiber doesn't need to k
 - **A dropped live call is picked up again where possible:** rejoin the same session, else continue from what the provider kept, else start a new call from the log. Recording at the provider is off unless the program asks ("Getting back into a live call" below).
 - **No workflow engine underneath,** and Fiber doesn't call itself durable execution. An engine can call Fiber ("Workflow engines" below).
 - **The hub makes five promises to a program:** accepted means saved, asking twice does it once, nothing logged is missed, every piece of work ends in one final result, and a version only gains things. No promise yet that old versions keep working ("What the hub promises a program" below).
+- **Work beyond the machine's limits waits its turn,** except live calls, which are refused at once. An agent that is only waiting doesn't count towards the limit ("When there is too much work" below).
 
 ## Proposed, not settled
 
@@ -47,8 +48,8 @@ The program can be yard, the terminal or a short script. Fiber doesn't need to k
 
 ## Open
 
-- Where the runtime runs, and what isolates one piece of work from another beyond a process per agent.
-- How much work one machine can hold at once. A proposal is in "When there is too much work" below.
+- Where the runtime runs, and what isolates one piece of work from another beyond a process per agent. A proposal is in "Where it runs, and what keeps work apart" below.
+- The default limits on how much work runs at once, which need measuring.
 
 ## The hub's API
 
@@ -205,7 +206,7 @@ The rest is mostly program code, which sessions share. So 100 sessions that have
 
 ## When there is too much work
 
-Proposed. The hub accepts work beyond what the machine can run, saves it, and starts it when there is room.
+Settled. The hub accepts work beyond what the machine can run, saves it, and starts it when there is room.
 
 | Work | Limit | Over the limit |
 |---|---|---|
@@ -223,6 +224,33 @@ What this doesn't control is what the agents run. One build can use more memory 
 The library has no queue across programs: each program decides how much it starts.
 
 v0.0.1 today, read at aakshintala/fiber `4222929781146267238f278e5bd7e12aea7285bc`: a session runs at most 10 delegates, and the eleventh is refused, not queued (`docs/delegates.md`, "Limits"); idle exit is in `docs/invocation.md`, "Lifecycle". I found no limit for the whole machine in the docs I checked.
+
+## Where it runs, and what keeps work apart
+
+Proposed.
+
+**Where.** Fiber runs on a machine you choose: your own, or one you rent. It is the same program on each, and one hub looks after one machine. A program that wants to use several machines connects to the hub on each. Left out for now: a hosted service shared by many customers, Fiber renting machines itself, and moving work from one machine to another while it runs.
+
+**What keeps work apart.** A process per agent contains crashes, not file access: every agent runs under the same account. So the commands an agent runs are confined by the operating system, and this is on unless the program turns it off:
+
+| | By default | The program can |
+|---|---|---|
+| Changing files | Only the work's own folder and the temp folder | Add folders |
+| Reading files | Anything the account can read, except Fiber's credentials and paths the person has blocked | Narrow it to the work's own folder and the system's programs |
+| Network | Off | Turn it on. The hub's own socket stays blocked either way. |
+
+- **Going further needs approval.** A command that needs more than this goes through the permission check, as in v0.0.1.
+- **If the machine can't confine commands, the work is refused,** unless the program said it may run without.
+- **Two pieces of work given the same folder share it.** For code, the program can ask for a separate git worktree each.
+- **The temp folder is one per piece of work.** A shared one would let them change each other's files.
+- **An agent with no computer runs no commands,** so none of this applies to it. The program's own tools and MCP servers aren't confined: they run with whatever rights they already have.
+- **The library confines commands the same way,** because they run as processes of their own.
+
+**What this doesn't protect against.** All work still shares one account and one operating system, so it suits an agent that makes mistakes, not hostile code. For that, run Fiber inside a container or a virtual machine. A small virtual machine per agent would be stronger and can come later as another setting (`chapters/run.md`, decision 10); its memory cost isn't measured here.
+
+**To check when this is built:** network on with the hub's socket still blocked. v0.0.1 blocks every socket or none.
+
+v0.0.1 today, read at aakshintala/fiber `38990825342d` (`docs/sandbox.md`, "The rule", "What a confined call can do" and "What it cannot do"; `docs/permissions.md`, "Confinement"): the sandbox exists on Linux and macOS but is off by default. When on, commands write only to the workspace, the shared temp folder and granted paths, read nearly everything, and have no network. If it is on but unavailable, commands run unconfined, after review when the reviewer is enabled.
 
 ## What a restart may repeat
 
