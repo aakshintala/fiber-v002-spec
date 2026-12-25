@@ -25,7 +25,7 @@ The program can be yard, the terminal or a short script. Fiber doesn't need to k
 - **What a restart may repeat:** the four rules in "What a restart may repeat" below.
 - **A dropped live call is picked up again where possible:** rejoin the same session, else continue from what the provider kept, else start a new call from the log. Recording at the provider is off unless the program asks ("Getting back into a live call" below).
 - **No workflow engine underneath,** and Fiber doesn't call itself durable execution. An engine can call Fiber ("Workflow engines" below).
-- **The hub makes five promises to a program:** accepted means saved, asking twice does it once, nothing logged is missed, every piece of work ends in one final result, and a version only gains things. No promise yet that old versions keep working ("What the hub promises a program" below).
+- **The hub makes five promises to a program:** accepted means saved, asking twice does it once, nothing logged is missed, every request gets one final result, and a version only gains things. No promise yet that old versions keep working ("What the hub promises a program" below).
 - **Work beyond the machine's limits waits its turn,** except live calls, which are refused at once. An agent that is only waiting doesn't count towards the limit ("When there is too much work" below).
 - **The runtime runs work in the environment it is given; the platform or the program prepares that environment** ("Who prepares the environment" below).
 - **A sandbox is on by default only for work in a plain folder.** Work with a container or virtual machine of its own gets none from Fiber ("Where it runs, and what keeps work apart" below).
@@ -45,8 +45,7 @@ The program can be yard, the terminal or a short script. Fiber doesn't need to k
 
 ## Proposed, not settled
 
-- Seven fixes from trying five more programs ("Tested on paper against five more programs" below).
-- A live call is a third way for a single call to run: it stays open, with input and output flowing at once ("Live models" below).
+- A live call stays open, with input and output flowing at once. It is a way of connecting to a model, for a single call or an agent ("Live models" below).
 - The library's API passes plain data, which keeps the C API thin.
 - For an agent, the computer group can come down to a folder and a shell, or a folder and code the model writes to call its tools. A further tool, such as a separate edit tool, is added only if it measurably helps. The set is chosen per model, because smaller models may still do better with more tools. The TUI's own commands, such as file search, are separate from the agent's tools.
 - Every tool, whether Fiber's own, the program's, an extension's or an MCP server's, reaches the agent the same way ("MCP and code mode" below).
@@ -85,7 +84,7 @@ Settled. Either side can crash or lose the connection at any moment. These promi
 | **Accepted means saved.** Once Fiber accepts work, a crash of the program, the hub or Fiber's worker doesn't lose it. | To check when this is built. |
 | **Asking twice does it once.** The program gives each request an id. If it never got an answer, it sends the same request again, and Fiber returns the first one's result. This holds for as long as Fiber keeps the work's log. | Only for commands to a session, and only while that session's process runs. A copy is rejected as a duplicate. Commands to the hub itself, which include starting a session, aren't resent. |
 | **Nothing logged is missed.** A program that reconnects names the last line it saw and gets everything after it. | Reconnecting replays the session's log, then goes live. |
-| **Every piece of work ends in one final result:** done, failed, stopped, limit reached or outcome unknown. | Each turn ends as completed, interrupted or failed. |
+| **Every request gets one final result:** a single call, or each message to an agent. It is done, failed, stopped, limit reached or outcome unknown. | Each turn ends as completed, interrupted or failed. |
 | **A version only gains things.** A program ignores what it doesn't recognise. Removing or changing something raises the version number, and Fiber gives that number when the program connects. | The same. |
 
 Not promised: replaying text as it streamed in (the finished text is in the log), replaying live sound or video, or keeping old versions of the API working. The last can wait until other people's programs depend on it.
@@ -393,7 +392,7 @@ The three groups hold: every use lands in one. Five things were missing or wrong
 
 ## Tested on paper against five more programs
 
-The first three programs make things. These five were picked because they work differently. The fixes are proposed, not settled.
+The first three programs make things. These five were picked because they work differently. Fixes 1, 2, 3, 6 and 7 follow from how sessions already work or from what is settled above, so they are taken as given unless the owner objects. 4 and 5 are left out for now.
 
 | Program | What it asks of the runtime | What holds | What breaks |
 |---|---|---|---|
@@ -403,11 +402,11 @@ The first three programs make things. These five were picked because they work d
 | Transcribing 10,000 recordings overnight | Cheap, and not in a hurry | The queue, the limit per provider account, asking twice does it once | 5 |
 | An agent using websites as the person: booking, buying, sending | Look at the screen, log in, ask before anything final | Agents with only the program's tools, spending caps | 6, 7 |
 
-1. **A conversation has no final result.** The promise that every piece of work ends in one final result fits a job, not a conversation. Fix: each request sent to an agent gets its own final result, and the agent stays open until it is closed or the program's time limit passes. A job is an agent given one request and then closed. v0.0.1 already ends each turn separately.
+1. **A conversation has no final result.** The promise said every piece of work ends in one, which was loose wording. It is each message that gets a result, as each turn does in v0.0.1. The session sleeps in between and resumes from its log.
 2. **A live model with tools is an agent.** This page calls a live call a kind of single call, but a voice model that uses tools and starts helpers leads its own work. Fix: live is a way of connecting to a model, open to both kinds of work. Live translation is a live single call; a voice assistant is a live agent.
 3. **An asker that finishes before its helper.** The rules cover stopping and crashing, not finishing. Fix: an agent about to finish with helpers running is told once, then waits for them, as v0.0.1 does with jobs. A helper started to carry on is not waited for, and its result goes to the program. A voice assistant would use that when the person hangs up.
-4. **A budget for work the program started separately.** A cap covers an agent and its helpers, but yard's build, review and fix are separate starts. Fix: the program can put work in a named group, with one cap and one stop for the group. It covers one hub; across machines the program adds up the costs.
-5. **Cheaper calls that can wait.** OpenAI and Google sell calls answered within about 24 hours at half price, sent many to a job. That is neither one process per call nor one job per call. Fix: a program marks a call as able to wait, and Fiber gathers such calls into one provider job. Calls waiting there hold no process.
+4. **A budget for work the program started separately.** A cap covers an agent and its helpers, but yard's build, review and fix are separate starts. Left out: yard spreads a ticket over several machines, so a cap held by one hub wouldn't cover it. The program tracks what is left and sets each new start's cap from it.
+5. **Cheaper calls that can wait.** OpenAI and Google sell calls answered within about 24 hours at half price, sent many to a job. Left out until a program needs it. It can be added later as an option on a single call: Fiber would gather such calls into one provider job, and they would hold no process while waiting.
 6. **Effects outside the computer.** The declared effects have no word for sending a message, buying or deleting something in someone's account. Fix: add "acts on an outside account", and let a tool say whether that can be undone.
 7. **Secrets in the log.** Logging everything would keep a password typed into a page, and screenshots of private pages. Fix: the program passes a secret by name, so the model and the log see only the name. The program can also delete a piece of work's log and files. Screenshots can still show private things.
 
