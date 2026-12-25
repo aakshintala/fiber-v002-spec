@@ -35,6 +35,31 @@ Two things settled below fail this test. Proposed changes, not settled; the sect
 
 v0.0.1 today, read at aakshintala/fiber `7f5c1396fdb4` (`docs/invocation.md`, "Isolation", "Deleting and pruning", "Remote clients" and "What the hub speaks"): Fiber makes a worktree for a delegate, for the terminal's "new worktree" switch and for `fiber ask --worktree`; removes it at the end if nothing would be lost; makes it again on resume; and prunes kept ones. A remote client has exactly the terminal's powers.
 
+### The coding agent as its own app, and a separate project for the runtime
+
+Proposed, not settled. The owner leans towards taking the coding agent out of the core, and raised leaving Fiber alone and forking the code into a separate runtime project.
+
+**The coding agent is an app with two halves.** The terminal is one. The other is a small coding service on the machine where the work runs, beside the hub. It makes worktrees, runs the person's `!` commands, searches files and reads git state. The terminal talks to it, and it uses the hub like any other program. So the terminal can still be on a different machine from the work. The cost is a second service to install, secure and keep in step with the terminal.
+
+**Starting agents when the machine is full:**
+
+- `fiber ask` starts one agent, so it needs no queue. If the hub refuses, it waits and tries again, up to a time limit. Waiting commands get no fair order.
+- An agent that wants helpers uses its start tool, not `fiber ask` in its shell. A refusal comes back as the tool's result, and the agent does the work itself or asks later.
+- An agent running `fiber ask` in its shell looks busy to the hub, so it keeps its place while it waits. If every place is held that way, none can start until the time limit ends the wait. That is why the limit is needed.
+
+**A separate project for the runtime:**
+
+| | For | Against |
+|---|---|---|
+| Rework Fiber in place | One codebase; every fix lands once | The terminal must keep working through every change to the hub and sessions, or break for a while |
+| A separate project | Fiber stays usable; the runtime can drop code and change formats freely | Fixes to shared code are made twice; the runtime has no daily user until an app is built on it |
+
+Recommended: a separate project, holding the hub, keeper, sessions, model providers, tools, log and media. Code is copied piece by piece as each is reworked, not all at once. Fiber keeps its terminal and gets fixes. Whether the coding app later replaces Fiber is decided when it exists. Copying starts after the single-call measurements, so less is copied and then thrown away.
+
+How much would be fixed twice: of 304 pull requests merged in aakshintala/fiber from 2026-12-11 to 2026-12-25, 81 changed non-test code in the hub, loop, log, provider, tools, net, jobs, mcp, contract, picture or routing crates; 20 of those also changed the TUI crate. Session code in `main` is not counted, so the true share is higher.
+
+If agreed, this replaces the settled line on splitting Fiber's `main` crate as Fiber2 is built.
+
 ## Settled
 
 - **Work is one of two kinds.** An agent, where a model leads and uses tools, or a single model call with no agent, such as transcribing a file.
