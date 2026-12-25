@@ -156,7 +156,7 @@ From v0.0.1's CI budgets on Linux x86_64 (aakshintala/fiber `b4bafe896c98`, `doc
 | Busy or resumed | limit 46 MiB | not listed |
 | After a busy turn | not listed | limit 16 MiB |
 
-The rest is mostly program code, which sessions share. So 100 sessions that have each done a turn need up to about 1.6 GiB of private memory, before the commands and MCP servers they start. That is light enough for a process per agent.
+The rest is mostly program code, which sessions share. So 100 sessions that have each done a turn need up to about 1.5 GiB of private memory, before the commands and MCP servers they start. That is light enough for a process per agent.
 
 ## Tested on paper against three programs
 
