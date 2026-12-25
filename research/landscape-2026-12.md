@@ -277,7 +277,7 @@ Fiber's own row is its v0.0.2 design (`chapters/run.md`, `chapters/app.md`), wit
 
 | Framework | Language | Licence | Stars | Latest release |
 |---|---|---|---|---|
-| Fiber (aakshintala/fiber) | Rust | MIT | private repo | none yet |
+| Fiber (aakshintala/fiber) | Rust | MIT | 1 | none yet |
 | LangGraph (langchain-ai/langgraph) | Python (JS port) | MIT | 45,980 | 1.2.25, 2026-12-01 |
 | OpenAI Agents SDK (openai/openai-agents-python, -js) | Python, TypeScript | MIT | 31,092 (Python), 4,073 (JS) | v0.26.2 and 0.23.1, 2026-12-01 |
 | Claude Agent SDK (anthropics/claude-agent-sdk-python, -typescript) | Python, TypeScript | Python MIT; TypeScript under Anthropic's Commercial Terms, not open source | 8,745 (Python), 1,929 (TS) | v0.2.190, 2026-12-04; v0.3.339, 2026-12-07 |

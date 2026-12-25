@@ -1,6 +1,6 @@
 # Fiber v0.0.2 working spec
 
-This repository holds the spec for Fiber v0.0.2, the general agent runtime, while it is designed. It is private and temporary. When the team and the owner are satisfied, the chapters merge into Fiber's `docs/design/` in one pull request, and the map tickets on the Fiber repo are pointed at the merged docs at that point. This repository is then archived.
+This repository holds the spec for Fiber v0.0.2, the general agent runtime, while it is designed. It is public and temporary. When the team and the owner are satisfied, the chapters merge into Fiber's `docs/design/` in one pull request, and the map tickets on the Fiber repo are pointed at the merged docs at that point. This repository is then archived.
 
 ## How this repository works
 
@@ -14,7 +14,7 @@ This repository holds the spec for Fiber v0.0.2, the general agent runtime, whil
 
 ## Before the final merge into Fiber
 
-The Fiber repository is public. Before the merge, remove household detail, people's names, host names, home paths and anything else that may not be published. Drop `working/`.
+This repository and the Fiber repository are both public. Never commit household detail, people's names, host names, home paths or anything else that may not be published. Before the merge, check for them again and drop `working/`.
 
 ## Chapters, in the order they are designed
 
