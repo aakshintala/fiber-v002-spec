@@ -2,6 +2,8 @@
 
 A working draft. The runtime is designed first; the platform and the apps are deferred. The chapters, `run.md` included, are a source of ideas here, not rules. Something enters this page only because the runtime needs it.
 
+**"Settled" here means agreed for now.** Every decision on this page is work in progress, and can be reopened as more of the design is explored.
+
 ## What the runtime is
 
 > A program hands Fiber some work, with the models, tools and limits it may use. Fiber does the work within those limits, logs everything, survives a restart and returns the result.
@@ -38,10 +40,10 @@ The program can be yard, the terminal or a short script. Fiber doesn't need to k
 - A call can take an earlier call's result as input by naming it, without the program fetching the file and sending it back.
 - A single call started through the hub gets its own process, as an agent does ("A process for each single call" below). In the library, everything runs in the program's process, except the commands an agent runs.
 - An agent gets help by starting another piece of work through the hub, the way a program does. v0.0.1's delegate code is deleted, not carried over. This replaces `run.md` decision 12, which goes through the platform's board ("How an agent gets help" below).
+- Without a hub, a one-off command such as `fiber ask` starts one, and the library runs helpers inside the program ("Work that has no hub" below).
 
 ## Proposed, not settled
 
-- Without a hub, a one-off command such as `fiber ask` starts one, and the library runs helpers inside the program ("Work that has no hub" below).
 - A live call is a third way for a single call to run: it stays open, with input and output flowing at once ("Live models" below).
 - The library's API passes plain data, which keeps the C API thin.
 - Code mode is the default for an agent with no computer, and each tool declares its effects ("Checking a script before it runs" below).
@@ -207,6 +209,15 @@ The real choice is how to supply a tool:
 
 Proposed. Code mode suits this kind best. With no shell, tools are a script's only way out, so the check before it runs is at its strongest. The agent starts with one script tool, and the program's functions are what the script can call.
 
+What "by default" would mean:
+
+- **An agent with no computer** sees one script tool. The program can switch to showing the model each tool directly, for a model that writes poor scripts.
+- **An agent with a computer** keeps its shell and can use code mode beside it, as in v0.0.1. The check before a script runs is weak there, so it isn't the reason to use it.
+- **A tool that declares no effects** counts as able to do anything, so a script that uses it can't be cleared on declarations alone.
+- **Starting a helper from a script** returns at once with the helper's id. The script doesn't wait for it, since scripts are short.
+
+Not measured: how well smaller models do with one script tool compared with direct tools.
+
 ## What a session costs in memory
 
 From v0.0.1's CI budgets on Linux x86_64 (aakshintala/fiber `b4bafe896c98`, `docs/performance.md`):
@@ -221,7 +232,7 @@ The rest is mostly program code, which sessions share. So 100 sessions that have
 
 ## How an agent gets help
 
-Settled for work started through the hub; "Work that has no hub" below is still proposed. An agent that wants help starts another piece of work, with the same start a program uses. The helper can be an agent on any model, or a single call. There is no separate kind of work called a delegate or subagent, and v0.0.1's delegate code is deleted. The model may still get one convenient tool, such as "start five and return five answers", built on top.
+Settled. An agent that wants help starts another piece of work, with the same start a program uses. The helper can be an agent on any model, or a single call. There is no separate kind of work called a delegate or subagent, and v0.0.1's delegate code is deleted. The model may still get one convenient tool, such as "start five and return five answers", built on top.
 
 What ties a helper to the agent that asked:
 
@@ -242,7 +253,7 @@ v0.0.1 today, read at aakshintala/fiber `a6d230be0980` (`docs/delegates.md`, "Wh
 
 ### Work that has no hub
 
-Proposed. v0.0.1 runs a session without the hub in one case, `fiber ask`, and Fiber2 adds the library. They get different answers:
+Settled. v0.0.1 runs a session without the hub in one case, `fiber ask`, and Fiber2 adds the library. They get different answers:
 
 | | How helpers start |
 |---|---|
