@@ -34,10 +34,11 @@ The program can be yard, the terminal or a short script. Fiber doesn't need to k
 - Code mode is the default for an agent with no computer, and each tool declares its effects ("Checking a script before it runs" below).
 - For an agent, the computer group can come down to a folder and a shell, or a folder and code the model writes to call its tools. A further tool, such as a separate edit tool, is added only if it measurably helps. The set is chosen per model, because smaller models may still do better with more tools. The TUI's own commands, such as file search, are separate from the agent's tools.
 - A program can supply tools of its own. When an agent calls one and the program isn't connected, the work waits until it is, up to a time limit the program sets.
+- Every tool, whether Fiber's own, the program's, an extension's or an MCP server's, reaches the agent the same way ("MCP and code mode" below).
 - A call can take an earlier call's result as input by naming it, without the program fetching the file and sending it back.
 - A single call doesn't get a process of its own.
 - Through the hub, each agent keeps its own process, as in v0.0.1, and single calls share one worker process apart from the hub. In the library, everything runs in the program's process, except the commands an agent runs.
-- An agent can start with none of Fiber's own tools. aakshintala/fiber#6542 adds that switch to v0.0.1. It leaves out one case Fiber2 needs: a tool hidden from the model that a code mode script can still call.
+- An agent can start with none of Fiber's own tools. aakshintala/fiber#6542 adds that switch to v0.0.1. It also covers script-only tools: hidden from the model, still callable from a code mode script.
 
 ## Open
 
@@ -121,9 +122,41 @@ Proposed. In code mode the agent writes a script that calls its tools. If tools 
 - **Bash breaks it.** A script that may call a shell can do anything the shell can. The check is strong for an agent with only the program's tools, and weak for one with a shell.
 - **The language:** a small subset of one that models already write well, with no way to run text as code or to pick a tool by a computed name. A new language would have no training behind it.
 
-v0.0.1 already has the base: its code mode runs Lua whose only host call is `host.tool`, and the permission reviewer sees the inner calls (`docs/extensions.md`, "Code mode"; `docs/permissions.md`, "The reviewer"; read at aakshintala/fiber `f010fac1855f`). Declared effects and the check before running would be new.
+v0.0.1 already has the base: its code mode runs Lua whose only host call is `host.tool`, and later permission reviews see the inner calls (`docs/extensions.md`, "Code mode"; `docs/permissions.md`, "The reviewer"; read at aakshintala/fiber `f010fac1855f`). Today only the script as a whole is reviewed; an inner call gets the denies and hooks, but no review of its own. Working out a script's effects before it runs, and checking each inner call against them, would be new.
 
 Evidence on tool sets: Microsoft's [FreeHand](https://github.com/microsoft/FreeHand), with one bash tool, reports the best score and lowest cost in all 11 settings with frontier models, and worse scores than first-party harnesses with three lower-tier ones. These are its authors' own results, and its README doesn't test code mode. [Philipp Schmid](https://www.philschmid.de/code-mode) reports Factory's Droid gaining 3.5 points on Terminal-Bench 4 after moving to code mode.
+
+## MCP and code mode
+
+Proposed. They answer different questions. MCP is how Fiber connects to a tool someone else runs. Code mode is how the agent calls tools, wherever they come from. So a script calls an MCP tool as a function, like any other, and the agent can't tell the difference.
+
+The real choice is how to supply a tool:
+
+| | Function in the program | Fiber extension | MCP server |
+|---|---|---|---|
+| Suits | A program that embeds Fiber | A tool shared across programs on one machine | Someone else's service, or a tool other harnesses use too |
+| Runs in | The program | Fiber's process, or one of its own | Its own process, or a remote machine |
+| Effects | Declared per call | Declared per call | Hints per tool, the same whatever the arguments |
+
+- **MCP servers can outweigh the agent.** v0.0.1 starts a session's local servers separately for each session, on first use. One written in Node takes 43 to 93 MiB, more than the session itself (`docs/mcp.md`, "Where servers run"; macOS arm64).
+- **Scripts need to know what a tool returns.** MCP lets a server declare it, but not every server does. Without it, a script has to print the result and look first.
+- **A local MCP server is a program on the computer.** An agent with no computer gets remote servers only, unless the program allows a local one.
+
+## An agent with no computer
+
+Proposed. Code mode suits this kind best. With no shell, tools are a script's only way out, so the check before it runs is at its strongest. The agent starts with one script tool, and the program's functions are what the script can call.
+
+## What a session costs in memory
+
+From v0.0.1's CI budgets on Linux x86_64 (aakshintala/fiber `b4bafe896c98`, `docs/performance.md`):
+
+| Session | Peak memory | Private to the session |
+|---|---|---|
+| Idle | about 13 MiB, limit 14 | about 3 MiB |
+| Busy or resumed | limit 46 MiB | not listed |
+| After a busy turn | not listed | limit 16 MiB |
+
+The rest is mostly program code, which sessions share. So 100 sessions that have each done a turn need up to about 1.6 GiB of private memory, before the commands and MCP servers they start. That is light enough for a process per agent.
 
 ## Tested on paper against three programs
 
