@@ -24,8 +24,27 @@ The program can be yard, the terminal or a short script. Fiber doesn't need to k
 
 ## Open
 
-- Does work carry on when the program that started it goes away?
+- Is Fiber a service, a library, or both? See below.
 - Where the runtime runs, and what isolates one piece of work from another.
 - What the protocol between a program and Fiber promises.
 - How much work one machine can hold at once.
 - What a restart may repeat: a model call or a tool call that was half done.
+
+## Service, library, or both
+
+As a service, Fiber runs as its own process and work carries on when the program that started it goes away. As a library, Fiber runs inside the program, and the work stops when the program does; it can resume later from the log.
+
+| | For | Against |
+|---|---|---|
+| Service | Work outlives the program. Several programs can watch or steer the same work. One place can hold a spending cap across programs. Any language can use it. | A process to start, update and connect to. Its protocol has to stay compatible. |
+| Library | Nothing else to run. Easy to embed and to test. Direct calls, with no protocol between. | Work stops with the program, and a crash in either takes both down. Rust only, unless bindings are written. Caps and state are per program. |
+| Both | Each program picks what suits it. One engine under both. | Two ways of running to test and explain. The library's API becomes a second promise beside the protocol. |
+
+What v0.0.1 has today, read at aakshintala/fiber `7cd5cbff1fd9`:
+
+- Most modules are already library crates, the model loop, tools, providers and log among them.
+- The code that assembles a session from them is in the `main` crate, which nothing may depend on (`docs/architecture.md`, "The call rules").
+- A session assumes it owns its process: it changes the working directory, handles signals and exits.
+- ADR 0009 gives each session its own process, so that a crash or a stuck call ends one session only.
+
+Proposed: one engine library, with the service as a thin program over it. The library stays internal, with no compatibility promise, until a program needs to embed it.
