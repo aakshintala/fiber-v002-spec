@@ -27,25 +27,25 @@ The program can be yard, the terminal or a short script. Fiber doesn't need to k
 - **Work beyond the machine's limits waits its turn,** except live calls, which are refused at once. An agent that is only waiting doesn't count towards the limit ("When there is too much work" below).
 - **The runtime runs work in the environment it is given; the platform or the program prepares that environment** ("Who prepares the environment" below).
 - **A sandbox is on by default only for work in a plain folder.** Work with a container or virtual machine of its own gets none from Fiber ("Where it runs, and what keeps work apart" below).
-
-## Proposed, not settled
-
 - Fiber runs on a machine you choose, with one hub per machine ("Where it runs, and what keeps work apart" below).
 - The hub's API has a small core for any kind of work, with agent and computer commands in groups beside it ("The hub's API" below).
 - A small client starts the hub when it's needed.
 - Limits, the log and cost work the same for both kinds of work.
 - The basic unit is a piece of work, not an agent session. An agent session is one kind of it.
-- An agent gets help by handing Fiber more work, the way a program does. This would replace `run.md` decision 12, which goes through the platform's board.
 - Each model declares what it takes in, what it gives out, and whether it answers at once or takes minutes.
 - Images, audio and video are stored beside the log, which points to them.
+- A program can supply tools of its own. When an agent calls one and the program isn't connected, the work waits until it is, up to a time limit the program sets.
+- A call can take an earlier call's result as input by naming it, without the program fetching the file and sending it back.
+- A single call started through the hub gets its own process, as an agent does ("A process for each single call" below). In the library, everything runs in the program's process, except the commands an agent runs.
+
+## Proposed, not settled
+
+- An agent gets help by handing Fiber more work, the way a program does. This would replace `run.md` decision 12, which goes through the platform's board ("How an agent gets help" below).
 - A live call is a third way for a single call to run: it stays open, with input and output flowing at once ("Live models" below).
 - The library's API passes plain data, which keeps the C API thin.
 - Code mode is the default for an agent with no computer, and each tool declares its effects ("Checking a script before it runs" below).
 - For an agent, the computer group can come down to a folder and a shell, or a folder and code the model writes to call its tools. A further tool, such as a separate edit tool, is added only if it measurably helps. The set is chosen per model, because smaller models may still do better with more tools. The TUI's own commands, such as file search, are separate from the agent's tools.
-- A program can supply tools of its own. When an agent calls one and the program isn't connected, the work waits until it is, up to a time limit the program sets.
 - Every tool, whether Fiber's own, the program's, an extension's or an MCP server's, reaches the agent the same way ("MCP and code mode" below).
-- A call can take an earlier call's result as input by naming it, without the program fetching the file and sending it back.
-- A single call started through the hub gets its own process, as an agent does ("A process for each single call" below). In the library, everything runs in the program's process, except the commands an agent runs.
 - An agent can start with none of Fiber's own tools. aakshintala/fiber#6542 adds that switch to v0.0.1. It also covers script-only tools: hidden from the model, still callable from a code mode script.
 
 ## Open
@@ -60,7 +60,7 @@ What v0.0.1 has, read at aakshintala/fiber `a5318aea7113` (`docs/invocation.md`,
 - Commands for coding sit beside the general ones: worktrees, searching a workspace, reading and writing its files.
 - Nothing starts a single model call.
 
-Proposed shape:
+Settled shape:
 
 | Group | Commands | Applies to |
 |---|---|---|
@@ -120,7 +120,7 @@ Live models fit none of these rows; the next section covers them.
 
 ### A process for each single call
 
-Proposed, replacing an earlier idea that single calls share one worker process.
+Settled, replacing an earlier idea that single calls share one worker process.
 
 - **For:** one rule for all work. A crash or a stuck call ends that call only, and there is no second kind of process to build and look after.
 - **Against:** each call pays for a start and some memory, and can't reuse another call's open connection to the provider. v0.0.1's CI holds a session's start, without the hub, to 20 ms, and an idle session has about 3 MiB of its own. A single call should need no more than a session, but that isn't measured, and neither is the lost connection reuse.
@@ -218,6 +218,27 @@ From v0.0.1's CI budgets on Linux x86_64 (aakshintala/fiber `b4bafe896c98`, `doc
 
 The rest is mostly program code, which sessions share. So 100 sessions that have each done a turn need up to about 1.5 GiB of private memory, before the commands and MCP servers they start. That is light enough for a process per agent.
 
+## How an agent gets help
+
+Proposed. An agent that wants help starts another piece of work, with the same start a program uses. The helper can be an agent on any model, or a single call. There is no separate kind of work called a delegate or subagent. The model may still get one convenient tool, such as "start five and return five answers", built on top.
+
+What ties a helper to the agent that asked:
+
+| | Rule |
+|---|---|
+| Permissions | Never wider than the asker's |
+| Money | Counts against the asker's cap, so helpers of helpers do too |
+| Stopping | Stopping the asker stops its helpers, unless a helper was started to carry on |
+| A crash of the asker | The helpers carry on, and the asker collects their results when it resumes |
+| Who can see it | The program sees each helper as ordinary work, with the id of the work that asked for it |
+
+- **No depth limit.** The money cap and the machine's limit hold back runaway starting. Work on a subscription has no money cost, so the program can also cap the total number of helpers.
+- **Gained:** one way to start, watch, stop and pay for work, and a helper can be any kind of model.
+- **The cost:** more freedom to start work than v0.0.1's fixed limits allow, so a poor default cap would waste more.
+- **Different from `chapters/run.md`, decision 12:** help there goes through the platform's board, and nothing ends because another run did. The runtime has no board, and helpers left running after a stop would spend money for nobody. The platform can still build board requests on this.
+
+v0.0.1 today, read at aakshintala/fiber `a6d230be0980` (`docs/delegates.md`, "What a delegate is", "Limits" and "Lifetime"; `docs/loop.md`, "Spending budget"): a delegate is an agent session started as a job of its parent, at most 10 at once and 2 levels deep. Its spending counts towards the parent's budget, stopping reaches every descendant, and it carries on if the parent's process dies without a shutdown.
+
 ## When there is too much work
 
 Settled. The hub accepts work beyond what the machine can run, saves it, and starts it when there is room.
@@ -241,7 +262,7 @@ v0.0.1 today, read at aakshintala/fiber `4222929781146267238f278e5bd7e12aea7285b
 
 ## Where it runs, and what keeps work apart
 
-**Where.** Proposed. Fiber runs on a machine you choose: your own, or one you rent. It is the same program on each, and one hub looks after one machine. A program that wants to use several machines connects to the hub on each. Left out for now: a hosted service shared by many customers, Fiber renting machines itself, and moving work from one machine to another while it runs.
+**Where.** Settled. Fiber runs on a machine you choose: your own, or one you rent. It is the same program on each, and one hub looks after one machine. A program that wants to use several machines connects to the hub on each. Left out for now: a hosted service shared by many customers, Fiber renting machines itself, and moving work from one machine to another while it runs.
 
 **What keeps work apart.** Settled. A process per agent contains crashes, not file access: every agent runs under the same account. What keeps files apart depends on the environment the work is given ("Who prepares the environment" below):
 
