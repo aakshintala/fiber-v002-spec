@@ -47,4 +47,13 @@ What v0.0.1 has today, read at aakshintala/fiber `7cd5cbff1fd9`:
 - A session assumes it owns its process: it changes the working directory, handles signals and exits.
 - ADR 0009 gives each session its own process, so that a crash or a stuck call ends one session only.
 
-Proposed: one engine library, with the service as a thin program over it. The library stays internal, with no compatibility promise, until a program needs to embed it.
+Who would embed it:
+
+| Program | Does it need a library? |
+|---|---|
+| A phone app that works with no connection | Yes. A phone app can't count on running a separate service. |
+| A short script or a CI job | No. A small client starts the service and waits. |
+| A desktop app that ships as one download | No. It can carry the `fiber` program inside it. |
+| An app's own tests | No. They can start a service with fake models. |
+
+Proposed: a service only, with a small client that starts it when needed. No public library until an offline phone app, or something like it, is really wanted. Code that assembles and runs work stays out of the command-line crate, so a library remains possible later.
