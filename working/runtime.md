@@ -12,7 +12,7 @@ The program can be yard, the terminal or a short script. Fiber doesn't need to k
 
 - **Work is one of two kinds.** An agent, where a model leads and uses tools, or a single model call with no agent, such as transcribing a file.
 - **The runtime doesn't depend on the platform.** No message board, inbox, household or app is needed to run work.
-- **Fiber's `main` crate is split as Fiber2 is built, not before.** Session code gets its own crate, apart from commands and terminal code. New session code starts there, and each old piece moves when it is reworked.
+- **Fiber's `main` crate is split as Fiber2 is built, not before.** Session code gets its own crate, the only new one: the hub, the TUI and most commands already have theirs. `main` keeps reading the command line, starting the right piece, and the code that connects the TUI to settings and extensions. New session code starts there, and each old piece moves when it is reworked.
 
 ## Proposed, not settled
 
