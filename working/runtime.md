@@ -14,9 +14,14 @@ The program can be yard, the terminal or a short script. Fiber doesn't need to k
 - **The runtime doesn't depend on the platform.** No message board, inbox, household or app is needed to run work.
 - **Fiber's `main` crate is split as Fiber2 is built, not before.** Session code gets its own crate, the only new one: the hub, the TUI and most commands already have theirs. `main` keeps reading the command line, starting the right piece, and the code that connects the TUI to settings and extensions. New session code starts there, and each old piece moves when it is reworked.
 
+- **The hub is the expected way in.** Programs use Fiber through the hub, and work started that way carries on after the program closes.
+- **The session crate has an internal API and can be used without the hub.** That API carries no compatibility promise. It can be standardized later if something needs it.
+- **The hub's API changes for Fiber2.** v0.0.1's is built around coding-agent sessions.
+
 ## Proposed, not settled
 
-- Fiber is a service only, and work carries on when the program closes. A small client starts the service when it's needed. There is no public library until a program needs one. The reasons are below.
+- The hub's API has a small core for any kind of work, with agent and coding commands in groups beside it ("The hub's API" below).
+- A small client starts the hub when it's needed.
 - Limits, the log and cost work the same for both kinds of work.
 - The basic unit is a piece of work, not an agent session. An agent session is one kind of it.
 - An agent gets help by handing Fiber more work, the way a program does. This would replace `run.md` decision 12, which goes through the platform's board.
@@ -28,10 +33,34 @@ The program can be yard, the terminal or a short script. Fiber doesn't need to k
 
 - Where the runtime runs, and what isolates one piece of work from another.
 - What the protocol between a program and Fiber promises.
+- Whether the coding commands stay in the hub, as their own group, or leave it.
 - How much work one machine can hold at once.
 - What a restart may repeat: a model call or a tool call that was half done.
 
+## The hub's API
+
+What v0.0.1 has, read at aakshintala/fiber `a5318aea7113` (`docs/invocation.md`, "What the hub speaks"; `crates/contract/src/commands/hub.rs`):
+
+- `start` requires a workspace folder, and what it starts is always an agent session.
+- Commands for coding sit beside the general ones: worktrees, searching a workspace, reading and writing its files.
+- Nothing starts a single model call.
+
+Proposed shape:
+
+| Group | Commands | Applies to |
+|---|---|---|
+| Core | Start work, list it, watch it, answer its questions, stop it, fetch its result and files | Every kind of work |
+| Agent | Prompt, steer, compact, rewind, switch model | Agents only |
+| Coding | Workspaces, worktrees, file search, reading and editing files | Programs that work on code, such as the terminal |
+
+A folder becomes an optional part of starting work. Transcribing a recording needs none.
+
+The coding group acts on the hub's machine, which may not be the one the program runs on. A terminal connected to a remote hub needs it there.
+
 ## Service, library, or both
+
+Settled as above: the hub is the way in, and the session crate's API stays internal. The comparison that led there follows.
+
 
 "Service" here means Fiber's background processes: the hub, which programs connect to, and the session processes it starts. The commands and the terminal are not part of it; they are programs that use it.
 
@@ -58,5 +87,3 @@ Who would embed it:
 | A short script or a CI job | No. A small client starts the service and waits. |
 | A desktop app that ships as one download | No. It can carry the `fiber` program inside it. |
 | An app's own tests | No. They can start a service with fake models. |
-
-Proposed: a service only, with a small client that starts it when needed. No public library until an app with a model on the phone, or something like it, is really wanted. Code that assembles and runs work stays out of the command-line crate, so a library remains possible later.
