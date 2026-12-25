@@ -10,6 +10,15 @@ A working draft. The runtime is designed first; the platform and the apps are de
 
 The program can be yard, the terminal or a short script. Fiber doesn't need to know which.
 
+### What belongs in the runtime
+
+The owner's test for every feature: does it have to sit in the part that talks to models and executes the tool calls they make? If not, it most likely belongs in the program that calls the runtime.
+
+Two things settled below look doubtful by this test, and are to be looked at again. Neither has changed yet:
+
+- **Queueing agents over a machine limit.** A program can hold back its own agents. The case for the runtime is that only the hub sees the work of several programs at once. The limit per provider account is about talking to models, so it stays.
+- **Worktrees, and the file commands the terminal uses.** No model calls them. A program can make a worktree and hand over the folder. The case for the hub is a terminal connected to one on another machine.
+
 ## Settled
 
 - **Work is one of two kinds.** An agent, where a model leads and uses tools, or a single model call with no agent, such as transcribing a file.
@@ -92,6 +101,17 @@ Not promised: replaying text as it streamed in (the finished text is in the log)
 With the library, work stops when the program does, and resumes from the log when the program starts it again.
 
 v0.0.1's behaviour was read at aakshintala/fiber `4222929781146267238f278e5bd7e12aea7285bc` (`docs/invocation.md`, "The command line", "What each command does" and "Shutdown"; `docs/events.md`, "Versioning").
+
+## Measuring what the hub adds to a call
+
+Proposed: a throwaway build, on a branch that is never merged. It answers one question: what does a single call cost when it goes through the hub and gets a process of its own?
+
+- **What it adds to v0.0.1:** one hub command that starts a single call, and a small process that sends the request, logs the result and exits.
+- **No real model.** Fiber can't transcribe today. The request goes to a stand-in server on the same machine, which takes an audio file, waits a fixed time and returns a fixed text. Fiber's tests already have such a server for chat models.
+- **What is compared:** the same request sent directly, sent from inside one program as the library would, and sent through the hub; one at a time and many at once. The differences are the added time and memory.
+- **What it can't show:** anything about real transcription, or the time lost by opening a new connection to a real provider for each call.
+
+Real transcription is separate work: code for a provider's transcription API, and an account billed per use.
 
 ## Three ways to use Fiber
 
