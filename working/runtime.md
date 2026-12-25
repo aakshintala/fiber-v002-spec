@@ -23,6 +23,7 @@ The program can be yard, the terminal or a short script. Fiber doesn't need to k
 - **What a restart may repeat:** the four rules in "What a restart may repeat" below.
 - **A dropped live call is picked up again where possible:** rejoin the same session, else continue from what the provider kept, else start a new call from the log. Recording at the provider is off unless the program asks ("Getting back into a live call" below).
 - **No workflow engine underneath,** and Fiber doesn't call itself durable execution. An engine can call Fiber ("Workflow engines" below).
+- **The hub makes five promises to a program:** accepted means saved, asking twice does it once, nothing logged is missed, every piece of work ends in one final result, and a version only gains things. No promise yet that old versions keep working ("What the hub promises a program" below).
 
 ## Proposed, not settled
 
@@ -47,8 +48,7 @@ The program can be yard, the terminal or a short script. Fiber doesn't need to k
 ## Open
 
 - Where the runtime runs, and what isolates one piece of work from another beyond a process per agent.
-- What the protocol between a program and Fiber promises. A proposal is in "What the hub promises a program" below.
-- How much work one machine can hold at once.
+- How much work one machine can hold at once. A proposal is in "When there is too much work" below.
 
 ## The hub's API
 
@@ -72,7 +72,7 @@ The computer group acts on the hub's machine, which may not be the one the progr
 
 ### What the hub promises a program
 
-Proposed. Either side can crash or lose the connection at any moment. These promises let a program recover without guessing:
+Settled. Either side can crash or lose the connection at any moment. These promises let a program recover without guessing:
 
 | Promise | v0.0.1 today |
 |---|---|
@@ -203,6 +203,27 @@ From v0.0.1's CI budgets on Linux x86_64 (aakshintala/fiber `b4bafe896c98`, `doc
 
 The rest is mostly program code, which sessions share. So 100 sessions that have each done a turn need up to about 1.5 GiB of private memory, before the commands and MCP servers they start. That is light enough for a process per agent.
 
+## When there is too much work
+
+Proposed. The hub accepts work beyond what the machine can run, saves it, and starts it when there is room.
+
+| Work | Limit | Over the limit |
+|---|---|---|
+| Agents | How many may be working at once on this machine | Waits its turn |
+| Single calls | How many may be open at once per provider account, since the provider's limits matter more than this machine's | Waits its turn |
+| Live calls | The provider's limit for the account | Refused at once, because a person is waiting to talk |
+
+- **An agent that is only waiting doesn't count.** It may be waiting for a person, for the program, or for work it handed to Fiber. If a waiting agent kept its place, agents waiting for helpers could fill every place and the helpers would never start. When what it waited for arrives, it takes the next free place, ahead of new work.
+- **An agent that waits a long time gives up its process** and comes back from its log. v0.0.1 does this after 30 idle minutes, but not while the agent has helpers or other jobs running.
+- **The program can see that work is queued,** and can set a time after which it no longer wants it. Work dropped that way ends as "limit reached".
+- **The limits are settings.** The defaults should come from measuring, not from a guess.
+
+What this doesn't control is what the agents run. One build can use more memory than many agents ("What a session costs in memory" above), and Fiber can't tell beforehand. A program that starts heavy work, as yard does with builds, keeps its own limit on that.
+
+The library has no queue across programs: each program decides how much it starts.
+
+v0.0.1 today, read at aakshintala/fiber `4222929781146267238f278e5bd7e12aea7285bc`: a session runs at most 10 delegates, and the eleventh is refused, not queued (`docs/delegates.md`, "Limits"); idle exit is in `docs/invocation.md`, "Lifecycle". I found no limit for the whole machine in the docs I checked.
+
 ## What a restart may repeat
 
 Settled. After a crash, finished work is read from the log and never done again. For work that was half done:
@@ -226,7 +247,7 @@ Settled: Fiber isn't built on a workflow engine such as Temporal, Restate or DBO
 
 What Fiber does is narrower: it keeps finished work and doesn't redo it.
 
-**A program with a loop of its own** can use that, if "Asking twice does it once" above is settled. It gives each request a fixed id, such as `scene-12-voice`. After a crash it runs from the top and sends the same ids, and Fiber answers the finished ones from the log. The same id with different input is refused, so a changed program can't be given an old answer. The program's own steps, such as sending an email, are not covered. The same ids make an engine's automatic retries safe.
+**A program with a loop of its own** can use that, through "Asking twice does it once" above. It gives each request a fixed id, such as `scene-12-voice`. After a crash it runs from the top and sends the same ids, and Fiber answers the finished ones from the log. The same id with different input is refused, so a changed program can't be given an old answer. The program's own steps, such as sending an email, are not covered. The same ids make an engine's automatic retries safe.
 
 **Left out for now: resuming a code mode script halfway.** Fiber could run the script again and answer its finished calls from the log. That would need scripts that make the same calls every time, and a log that keeps every result whole. Scripts are short (v0.0.1 stops them at 60 seconds), so a crashed script follows the rule for any tool call: the agent is told the outcome is unknown and decides. Worth another look if scripts start to run long or spend much.
 
