@@ -53,7 +53,7 @@ Inside the new repository:
 | Platform | The pieces of yard that survive | The runtime |
 | Example apps | New | The platform, or the runtime alone |
 
-- **Copied piece by piece,** as each is reworked, not all at once. Copying starts after the single-call measurements, so less is copied and then thrown away.
+- **Copied piece by piece,** as each is reworked, not all at once. It waited for the single-call measurements, so that less is copied and then thrown away. Those are done ("Measuring what the hub adds to a call" below).
 - **The cost:** a fix to shared code may be needed in both places. Of 304 pull requests merged in aakshintala/fiber from 2026-12-11 to 2026-12-25, at least 81 changed code the runtime would also use. The freeze should lower that rate.
 
 Proposed: the runtime comes first, with one example app built alongside it so that something uses it daily. A platform piece is added when an app needs it.
@@ -146,14 +146,24 @@ v0.0.1's behaviour was read at aakshintala/fiber `4222929781146267238f278e5bd7e1
 
 ## Measuring what the hub adds to a call
 
-Proposed: a throwaway build, on a branch that is never merged. It answers one question: what does a single call cost when it goes through the hub and gets a process of its own?
+Measured on 2026-12-25 with a throwaway build of v0.0.1, which is not merged. The same request, a 960 KB audio file, was sent to a stand-in server that waits one second: directly, from inside one program as the library would, and through the hub with a process for each call.
 
-- **What it adds to v0.0.1:** one hub command that starts a single call, and a small process that sends the request, logs the result and exits.
-- **No real model.** Fiber can't transcribe today. The request goes to a stand-in server on the same machine, which takes an audio file, waits a fixed time and returns a fixed text. Fiber's tests already have such a server for chat models.
-- **What is compared:** the same request sent directly, sent from inside one program as the library would, and sent through the hub; one at a time and many at once. The differences are the added time and memory.
-- **What it can't show:** anything about real transcription, or the time lost by opening a new connection to a real provider for each call.
+| Calls at once | Library adds, median | Hub adds, median | Hub adds, 95th percentile |
+|---|---|---|---|
+| 1 | 3.9 ms | 12.5 ms | 25.9 ms |
+| 10 | 5.1 ms | 14.9 ms | 29.5 ms |
+| 50 | 8.8 ms | 25.9 ms | 67.3 ms |
+
+- **Memory:** each waiting call's process holds 2.8 MiB of its own, 0.9 MiB of it the audio file. At 50 at once that is about 139 MiB through the hub and 60 MiB in a library.
+- **Starting the process is not the main cost.** It takes under 2 ms at the median. The largest step for a call made alone is building the HTTP client, about 4 ms, which loads the system's certificates in every new process. A library does that once.
+- **At 50 at once, calls queue at the hub,** about 8 ms at the median, because the prototype starts processes one after another on the thread that reads the program's connection. Starting them elsewhere should shorten that; it wasn't tried.
+- **Starting the hub** takes 16 ms at the median. The first call after that took 47 ms, against 9 ms for the second, because it also waits for the hub to read the login shell's environment.
+
+**Not measured:** real transcription, and the time to open a new connection to a real provider, which a process for each call pays every time. The machine was also running other builds, and only Linux x86_64 was tried.
 
 Real transcription is separate work: code for a provider's transcription API, and an account billed per use.
+
+The figures, the prototype and how to repeat them are in aakshintala/fiber `1d9ad51bfe56`, `research/single-call-cost/README.md`.
 
 ## Three ways to use Fiber
 
@@ -188,7 +198,8 @@ Live models fit none of these rows; the next section covers them.
 Settled, replacing an earlier idea that single calls share one worker process.
 
 - **For:** one rule for all work. A crash or a stuck call ends that call only, and there is no second kind of process to build and look after.
-- **Against:** each call pays for a start and some memory, and can't reuse another call's open connection to the provider. v0.0.1's CI holds a session's start, without the hub, to 20 ms, and an idle session has about 3 MiB of its own. A single call should need no more than a session, but that isn't measured, and neither is the lost connection reuse.
+- **Against:** each call pays for a start and some memory, and can't reuse another call's open connection to the provider. v0.0.1's CI holds a session's start, without the hub, to 20 ms, and an idle session has about 3 MiB of its own. Measured, a call through the hub takes a median of 12.5 ms longer than a direct one, or 25.9 ms with 50 at once, and its process holds 2.8 MiB ("Measuring what the hub adds to a call" above). The lost connection reuse isn't measured.
+- **The measurements don't change this.** Beside a call that takes a second, the added time is 1.3% to 2.6% at the median. It matters more for calls that take a few tens of milliseconds, which is what the library is for.
 - **Rejected: one shared worker.** It saves those costs, but a crash interrupts every call in it.
 - **Rejected: inside the hub.** It is the least to build, but a crash there cuts every program's connection.
 
@@ -335,7 +346,7 @@ Rejected:
 - **The library always sends helpers to a hub.** An iPhone app can't start a second program, and the program's own tools would have to be reached from another process.
 - **No helpers in the library.** An agent would then lose an ability because of how it was started.
 
-The cost for `fiber ask`: a run in a script or CI also starts a hub, which adds time and memory. That isn't measured. The hub must also stay up while any single call is queued. If the hub is at its limit, the command tries again up to a time limit.
+The cost for `fiber ask`: a run in a script or CI also starts a hub. In the single-call prototype that took 16 ms at the median, and the first call after it was about 38 ms slower than the second. The same cost for an agent isn't measured. The hub must also stay up while any single call is queued. If the hub is at its limit, the command tries again up to a time limit.
 
 v0.0.1 today, read at aakshintala/fiber `111bc83496eb` (`docs/invocation.md`, "Two doors", "Processes" and "The hub"; `docs/tools.md`, "The keeper"): `fiber ask` hosts its session in its own process, and the keeper starts delegates, so no hub is involved. A hub started by a client exits once no client has been connected for a set time.
 
@@ -483,7 +494,7 @@ Settled: both, over one session crate. What the program can do with the library:
 
 What that adds to the work: a session can no longer assume it owns its process. The working directory becomes a value it is given, and signals and exit belong to the program. Embedded work stops when the program does and resumes from the log. The hub doesn't see it, and a spending cap covers one program only.
 
-How much time the hub adds to a call hasn't been measured. Control over the loop and tools is reason enough for the library without that number.
+The library also saves time: at the median it adds 3.9 ms to a call made alone, against 12.5 ms through the hub. Control over the loop and tools is still the main reason for it.
 
 The comparison that led here follows.
 
