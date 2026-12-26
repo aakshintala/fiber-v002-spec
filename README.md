@@ -2,6 +2,10 @@
 
 This repository holds the spec for Fiber v0.0.2, the general agent runtime, while it is designed. It is public and temporary. When the team and the owner are satisfied, the chapters merge into Fiber's `docs/design/` in one pull request, and the map tickets on the Fiber repo are pointed at the merged docs at that point. This repository is then archived.
 
+## The runtime is now a new project
+
+Fiber v0.0.1 stays a coding agent and takes only fixes and small improvements. The runtime is built in a new project instead, whose name and repository aren't chosen yet. Its design so far is in `working/runtime.md`, which wins where a chapter disagrees with it. The chapters stay as a source of ideas. The plan below to merge them into Fiber was written before this and no longer holds; what becomes of them is decided with the new project.
+
 ## How this repository works
 
 - `premises.md` holds the map's premises and the decisions taken so far.
