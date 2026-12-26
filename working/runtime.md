@@ -1,6 +1,6 @@
 # The runtime, started again from one sentence
 
-A working draft. The runtime is designed first; the platform and the apps are deferred. The chapters, `run.md` included, are a source of ideas here, not rules. Something enters this page only because the runtime needs it.
+The runtime's design so far, and the starting point for the new project described below. The runtime is designed first; the platform and the apps are deferred. The chapters, `run.md` included, are a source of ideas here, not rules. Something enters this page only because the runtime needs it.
 
 **"Settled" here means agreed for now.** Every decision on this page is work in progress, and can be reopened as more of the design is explored.
 
@@ -89,11 +89,13 @@ Proposed: the runtime comes first, with one example app built alongside it so th
 - A single call started through the hub gets its own process, as an agent does ("A process for each single call" below). In the library, everything runs in the program's process, except the commands an agent runs.
 - An agent gets help by starting another piece of work through the hub, the way a program does. v0.0.1's delegate code is deleted, not carried over. This replaces `run.md` decision 12, which goes through the platform's board ("How an agent gets help" below).
 - Without a hub, a one-off command such as `fiber ask` starts one, and the library runs helpers inside the program ("Work that has no hub" below).
+- A program passes a secret, such as a password, by name, so the model and the log see only the name. It can also delete a piece of work's log and files. Screenshots can still show private things.
+- Live is a way of connecting to a model, open to both kinds of work: live translation is a single call, and a voice model that uses tools is an agent.
 - Code mode is the default for an agent with no computer, and each tool declares its effects ("Checking a script before it runs" below).
 
 ## Proposed, not settled
 
-- A live call stays open, with input and output flowing at once. It is a way of connecting to a model, for a single call or an agent ("Live models" below).
+- A live call stays open, with input and output flowing at once ("Live models" below).
 - The library's API passes plain data, which keeps the C API thin.
 - For an agent, the computer group can come down to a folder and a shell, or a folder and code the model writes to call its tools. A further tool, such as a separate edit tool, is added only if it measurably helps. The set is chosen per model, because smaller models may still do better with more tools. The TUI's own commands, such as file search, are separate from the agent's tools.
 - Every tool, whether Fiber's own, the program's, an extension's or an MCP server's, reaches the agent the same way ("MCP and code mode" below).
@@ -252,8 +254,9 @@ Sources, read 2026-12-25: OpenAI, [server controls](https://developers.openai.co
 
 ## Checking a script before it runs
 
-Settled. In code mode the agent writes a script that calls its tools. If tools are the script's only way to affect anything, and each declares its effects (reads files, changes files, uses the network, spends money, asks a person), Fiber can list the effects a script could have before running it. Policy or a person can then allow or refuse the whole script.
+Settled. In code mode the agent writes a script that calls its tools. If tools are the script's only way to affect anything, and each declares its effects (reads files, changes files, uses the network, spends money, asks a person, acts on an outside account), Fiber can list the effects a script could have before running it. Policy or a person can then allow or refuse the whole script.
 
+- **Acting on an outside account** means sending, buying, booking or deleting something there. The tool also says whether it can be undone.
 - **What it can't tell:** values worked out while the script runs, such as which file gets deleted. Each call is still checked as it happens.
 - **Bash breaks it.** A script that may call a shell can do anything the shell can. The check is strong for an agent with only the program's tools, and weak for one with a shell.
 - **The language:** a small subset of one that models already write well, with no way to run text as code or to pick a tool by a computed name. A new language would have no training behind it.
@@ -282,7 +285,7 @@ The real choice is how to supply a tool:
 
 Settled. Code mode suits this kind best. With no shell, tools are a script's only way out, so the check before it runs is at its strongest. The agent starts with one script tool, and the program's functions are what the script can call.
 
-What "by default" would mean:
+What "by default" means:
 
 - **An agent with no computer** sees one script tool. The program can switch to showing the model each tool directly, for a model that writes poor scripts.
 - **An agent with a computer** keeps its shell and can use code mode beside it, as in v0.0.1. The check before a script runs is weak there, so it isn't the reason to use it.
@@ -314,6 +317,7 @@ What ties a helper to the agent that asked:
 | Permissions | Never wider than the asker's |
 | Money | Counts against the asker's cap, so helpers of helpers do too |
 | Stopping | Stopping the asker stops its helpers, unless a helper was started to carry on |
+| The asker finishes first | It is told once that helpers are still running, then waits for them. A helper started to carry on is not waited for, and its result goes to the program |
 | A crash of the asker | The helpers carry on, and the asker collects their results when it resumes |
 | Who can see it | The program sees each helper as ordinary work, with the id of the work that asked for it |
 
@@ -465,7 +469,7 @@ The three groups hold: every use lands in one. Five things were missing or wrong
 
 ## Tested on paper against five more programs
 
-The first three programs make things. These five were picked because they work differently. Fixes 1, 2, 3, 6 and 7 follow from how sessions already work or from what is settled above, so they are taken as given unless the owner objects. 4 and 5 are left out for now.
+The first three programs make things. These five were picked because they work differently. Fixes 1, 2, 3, 6 and 7 follow from how sessions already work or from what is settled, and are part of the rules above. 4 and 5 are left out for now.
 
 | Program | What it asks of the runtime | What holds | What breaks |
 |---|---|---|---|
@@ -476,12 +480,12 @@ The first three programs make things. These five were picked because they work d
 | An agent using websites as the person: booking, buying, sending | Look at the screen, log in, ask before anything final | Agents with only the program's tools, spending caps | 6, 7 |
 
 1. **A conversation has no final result.** The promise said every piece of work ends in one, which was loose wording. It is each message that gets a result, as each turn does in v0.0.1. The session sleeps in between and resumes from its log.
-2. **A live model with tools is an agent.** This page calls a live call a kind of single call, but a voice model that uses tools and starts helpers leads its own work. Fix: live is a way of connecting to a model, open to both kinds of work. Live translation is a live single call; a voice assistant is a live agent.
+2. **A live model with tools is an agent.** This page used to call a live call a kind of single call, but a voice model that uses tools and starts helpers leads its own work. Fix: live is a way of connecting to a model, open to both kinds of work. Live translation is a live single call; a voice assistant is a live agent.
 3. **An asker that finishes before its helper.** The rules cover stopping and crashing, not finishing. Fix: an agent about to finish with helpers running is told once, then waits for them, as v0.0.1 does with jobs. A helper started to carry on is not waited for, and its result goes to the program. A voice assistant would use that when the person hangs up.
 4. **A budget for work the program started separately.** A cap covers an agent and its helpers, but yard's build, review and fix are separate starts. Left out: yard spreads a ticket over several machines, so a cap held by one hub wouldn't cover it. The program tracks what is left and sets each new start's cap from it.
 5. **Cheaper calls that can wait.** OpenAI and Google sell calls answered within about 24 hours at half price, sent many to a job. Left out until a program needs it. It can be added later as an option on a single call: Fiber would gather such calls into one provider job, and they would hold no process while waiting.
-6. **Effects outside the computer.** The declared effects have no word for sending a message, buying or deleting something in someone's account. Fix: add "acts on an outside account", and let a tool say whether that can be undone.
-7. **Secrets in the log.** Logging everything would keep a password typed into a page, and screenshots of private pages. Fix: the program passes a secret by name, so the model and the log see only the name. The program can also delete a piece of work's log and files. Screenshots can still show private things.
+6. **Effects outside the computer.** The declared effects had no word for sending a message, buying or deleting something in someone's account. Fix: add "acts on an outside account", and let a tool say whether that can be undone.
+7. **Secrets in the log.** Logging everything as it is would keep a password typed into a page, and screenshots of private pages. Fix: the program passes a secret by name, so the model and the log see only the name. The program can also delete a piece of work's log and files. Screenshots can still show private things.
 
 Sources for 5, read 2026-12-25: OpenAI, [batch](https://developers.openai.com/api/docs/guides/batch); Google, [batch](https://ai.google.dev/gemini-api/docs/batch-api). For 1 and 3, v0.0.1: `docs/events.md`, "turn_completed"; `docs/delegates.md`, "Lifetime".
 
